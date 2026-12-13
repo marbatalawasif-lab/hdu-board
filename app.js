@@ -1,0 +1,973 @@
+/* HDU Board — charge nurse shift board.
+ * Privacy: bed numbers only, all data in this device's IndexedDB, no network requests.
+ */
+(function () {
+  'use strict';
+
+  // ---------- Constants ----------
+  var BED_GROUPS = [
+    ['R1', 'R2', 'R5', 'R6'],
+    ['3-1', '3-2', '3-3', '3-4', '3-5'],
+    ['9-1', '9-2', '9-3', '9-4'],
+    ['8-1', '8-2', '8-3', '8-4'],
+    ['7-1', '7-2', '7-3', '7-4'],
+    ['4-1', '4-2', '4-3', '4-4']
+  ];
+  var BEDS = [].concat.apply([], BED_GROUPS);
+  var STD_INF = ['Noradrenaline', 'Adrenaline', 'Dobutamine', 'Vasopressin', 'Heparin', 'Insulin', 'Amiodarone',
+    'Furosemide', 'GTN', 'Midazolam', 'Fentanyl', 'Morphine', 'Potassium', 'Magnesium', 'TPN', 'Blood products'];
+  var VASO = ['Noradrenaline', 'Adrenaline', 'Vasopressin'];
+  var STATUSES = ['red', 'yellow', 'green', 'empty'];
+  var ISO = ['contact', 'droplet', 'airborne'];
+  var O2 = ['nc', 'fm', 'venturi', 'nrb', 'hfnc', 'niv', 'trach', 'other'];
+  var LINES = ['central', 'cannula', 'foley', 'ngt', 'drains'];
+  var PI_STAGES = ['1', '2', '3', '4', 'U', 'DTI'];
+  var TASK_CATS = ['med', 'lab', 'img', 'consult', 'other'];
+  var ROUND_ITEMS = ['seen', 'vitals', 'pumps', 'lines', 'skin', 'safety', 'fluids', 'pain'];
+  var FLAGS = ['dnr', 'vaso', 'inf', 'iso', 'o2', 'fall', 'restraints', 'npo'];
+  var HIDDEN_LOCK_MS = 30000;
+  var PBKDF2_ITER = 150000;
+
+  // ---------- Strings ----------
+  var STR = {
+    en: {
+      appName: 'HDU Board', home: 'Beds', rounds: 'Round', handover: 'Handover', settings: 'Settings', lock: 'Lock',
+      occupied: 'Occupied', red: 'Heavy', yellow: 'Stable', green: 'Shift out', empty: 'Empty', dnr: 'DNR', vasoBeds: 'Vasopressor',
+      clearFilter: 'Clear filter', filterBy: 'Filter', status: 'Status', nurse: 'Nurse in charge', diagnosis: 'Diagnosis (brief)',
+      yes: 'Yes', no: 'No', isolation: 'Isolation', none: 'None', contact: 'Contact', droplet: 'Droplet', airborne: 'Airborne',
+      oxygen: 'Oxygen', o2_nc: 'Nasal cannula', o2_fm: 'Face mask', o2_venturi: 'Venturi', o2_nrb: 'Non-rebreather',
+      o2_hfnc: 'HFNC', o2_niv: 'CPAP / BiPAP', o2_trach: 'Trach mask', o2_other: 'Other', o2Detail: 'Flow / FiO₂',
+      lines: 'Lines & tubes', central: 'Central line', cannula: 'Cannula', foley: 'Foley', ngt: 'NGT', drains: 'Drains',
+      lineDetail: 'Site / date / details', safety: 'Safety', fall: 'Fall risk', restraints: 'Restraints', npo: 'NPO',
+      pi: 'Pressure injury', piStage: 'Stage', piSite: 'Site', stage_U: 'Unstageable', stage_DTI: 'DTI', stage: 'Stage',
+      infusions: 'Infusions', other: 'Other…', addOther: 'Add', otherPh: 'Infusion name', rate: 'Rate', conc: 'Concentration',
+      ratePh: '5 ml/hr', concPh: '4 mg / 50 ml', remove: 'Remove', optional: 'optional',
+      tasks: 'Pending tasks', task_med: 'Medication', task_lab: 'Lab', task_img: 'Imaging', task_consult: 'Consult', task_other: 'Other',
+      taskPh: 'What needs doing', addTask: 'Add', noTasks: 'No tasks', overdue: 'Overdue', done: 'done',
+      handoverNotes: 'Handover notes', handoverPh: 'Key points for the next shift…',
+      clearBed: 'New patient / clear bed', clearBedQ: 'Clear ALL data for bed {bed}?',
+      clearBedMsg: 'This erases status, DNR, isolation, infusions, tasks and notes so nothing carries over to the next patient. This cannot be undone.',
+      clearConfirm: 'Yes, clear bed', cancel: 'Cancel', ok: 'OK',
+      newShift: 'Start new shift', newShiftQ: 'Start a new shift?',
+      newShiftMsg: 'Completed tasks and round ticks will be cleared. Patient data stays.', newShiftOk: 'Start new shift',
+      back: 'Back', bed: 'Bed', roundDone: '{n} of {t} beds done', remaining: 'Remaining', allDone: 'All beds checked ✓',
+      next: 'Next bed', prev: 'Previous', skipEmpty: 'Occupied beds only', openBed: 'Open bed page', noBeds: 'No occupied beds',
+      r_seen: 'Patient seen', r_vitals: 'Vitals reviewed', r_pumps: 'Infusions & pumps checked', r_lines: 'Lines & drains checked',
+      r_skin: 'Pressure areas / repositioned', r_safety: 'Safety (rails, call bell, alarms)', r_fluids: 'Fluid balance', r_pain: 'Pain assessed',
+      itemsLeft: '{n} left', handoverTitle: 'Handover summary', print: 'Print', emptyBeds: 'Empty beds', generated: 'Generated',
+      pinSet: 'Choose a 4-digit PIN', pinConfirm: 'Enter the PIN again', pinEnter: 'Enter PIN', pinWrong: 'Wrong PIN',
+      pinMismatch: 'PINs did not match — try again', pinWait: 'Too many attempts. Wait {s}s', forgot: 'Forgot PIN?',
+      forgotMsg: 'The only way to reset the PIN is to erase ALL data on this iPad. Continue?', eraseAll: 'Erase all data',
+      privacyNote: 'Bed numbers only — never enter patient names or file numbers. Data stays on this iPad.',
+      lang: 'Language', changePin: 'Change PIN', autoLock: 'Auto-lock after inactivity (minutes)', customInf: 'Added infusions',
+      noCustom: 'None yet', eraseAllMsg: 'Erase every bed, setting and the PIN from this iPad? This cannot be undone.',
+      about: 'All data is stored only on this device (IndexedDB). Nothing is sent over the internet.', storage: 'Storage',
+      persistOk: 'Protected from automatic clearing', persistNo: 'Not protected yet — open the app from the Home Screen icon',
+      pending: '{n} pending', shiftDone: 'New shift started', cleared: 'Bed cleared', privacy: 'Privacy',
+      dnrYes: 'DNR: YES', flags: 'Flags', notes: 'Notes', diag: 'Dx', isoShort: 'Isolation', nothingSet: 'No details entered'
+    },
+    ar: {
+      appName: 'لوحة HDU', home: 'الأسرة', rounds: 'الراوند', handover: 'التسليم', settings: 'الإعدادات', lock: 'قفل',
+      occupied: 'مشغول', red: 'ثقيلة', yellow: 'مستقر', green: 'خروج', empty: 'فاضي', dnr: 'DNR', vasoBeds: 'Vasopressor',
+      clearFilter: 'إلغاء الفلتر', filterBy: 'فلتر', status: 'الحالة', nurse: 'الممرض المسؤول', diagnosis: 'التشخيص باختصار',
+      yes: 'نعم', no: 'لا', isolation: 'العزل', none: 'لا يوجد', contact: 'Contact', droplet: 'Droplet', airborne: 'Airborne',
+      oxygen: 'الأكسجين', o2_nc: 'Nasal cannula', o2_fm: 'Face mask', o2_venturi: 'Venturi', o2_nrb: 'Non-rebreather',
+      o2_hfnc: 'HFNC', o2_niv: 'CPAP / BiPAP', o2_trach: 'Trach mask', o2_other: 'أخرى', o2Detail: 'التدفق / FiO₂',
+      lines: 'الخطوط والأنابيب', central: 'Central line', cannula: 'Cannula', foley: 'Foley', ngt: 'NGT', drains: 'Drains',
+      lineDetail: 'المكان / التاريخ / تفاصيل', safety: 'السلامة', fall: 'خطر سقوط', restraints: 'Restraints', npo: 'NPO',
+      pi: 'قرحة الفراش', piStage: 'الدرجة', piSite: 'المكان', stage_U: 'Unstageable', stage_DTI: 'DTI', stage: 'درجة',
+      infusions: 'الإنفيوجن', other: 'أخرى…', addOther: 'إضافة', otherPh: 'اسم الإنفيوجن', rate: 'Rate', conc: 'التركيز',
+      ratePh: '5 ml/hr', concPh: '4 mg / 50 ml', remove: 'حذف', optional: 'اختياري',
+      tasks: 'المهام المعلقة', task_med: 'دواء', task_lab: 'تحليل', task_img: 'أشعة', task_consult: 'استشارة', task_other: 'أخرى',
+      taskPh: 'وش المطلوب', addTask: 'إضافة', noTasks: 'لا توجد مهام', overdue: 'متأخرة', done: 'منجزة',
+      handoverNotes: 'ملاحظات التسليم', handoverPh: 'أهم النقاط للشفت الجاي…',
+      clearBed: 'مريض جديد / تفريغ السرير', clearBedQ: 'مسح كل بيانات السرير {bed}؟',
+      clearBedMsg: 'راح ينمسح: الحالة، DNR، العزل، الإنفيوجن، المهام والملاحظات — عشان ما ينتقل شي للمريض الجديد. ما تقدر تتراجع.',
+      clearConfirm: 'نعم، فرّغ السرير', cancel: 'إلغاء', ok: 'تمام',
+      newShift: 'بداية شفت جديد', newShiftQ: 'تبدأ شفت جديد؟',
+      newShiftMsg: 'راح تنمسح المهام المنجزة وعلامات الراوند. بيانات المرضى تبقى.', newShiftOk: 'ابدأ شفت جديد',
+      back: 'رجوع', bed: 'سرير', roundDone: '{n} من {t} أسرة خلصت', remaining: 'الباقي', allDone: 'كل الأسرة تمت ✓',
+      next: 'السرير التالي', prev: 'السابق', skipEmpty: 'الأسرة المشغولة فقط', openBed: 'فتح صفحة السرير', noBeds: 'لا توجد أسرة مشغولة',
+      r_seen: 'شفت المريض', r_vitals: 'راجعت العلامات الحيوية', r_pumps: 'راجعت الإنفيوجن والمضخات', r_lines: 'راجعت الخطوط والدرينات',
+      r_skin: 'مناطق الضغط / تغيير الوضعية', r_safety: 'السلامة (الحواجز، الجرس، الإنذارات)', r_fluids: 'توازن السوائل', r_pain: 'تقييم الألم',
+      itemsLeft: 'باقي {n}', handoverTitle: 'ملخص التسليم', print: 'طباعة', emptyBeds: 'الأسرة الفاضية', generated: 'وقت الإنشاء',
+      pinSet: 'اختر رمز PIN من 4 أرقام', pinConfirm: 'أعد إدخال الرمز', pinEnter: 'أدخل رمز PIN', pinWrong: 'رمز خطأ',
+      pinMismatch: 'الرمزين مو متطابقين — حاول مرة ثانية', pinWait: 'محاولات كثيرة. انتظر {s} ثانية', forgot: 'نسيت الرمز؟',
+      forgotMsg: 'الطريقة الوحيدة لتغيير الرمز هي مسح كل البيانات من هذا الآيباد. تكمل؟', eraseAll: 'مسح كل البيانات',
+      privacyNote: 'رقم السرير فقط — لا تكتب اسم المريض ولا رقم الملف أبداً. البيانات تبقى داخل هذا الآيباد.',
+      lang: 'اللغة', changePin: 'تغيير رمز PIN', autoLock: 'قفل تلقائي بعد عدم الاستخدام (دقائق)', customInf: 'إنفيوجن مضافة',
+      noCustom: 'لا يوجد', eraseAllMsg: 'مسح كل الأسرة والإعدادات والرمز من هذا الآيباد؟ ما تقدر تتراجع.',
+      about: 'كل البيانات محفوظة داخل هذا الجهاز فقط (IndexedDB). ولا شي ينرسل للإنترنت.', storage: 'التخزين',
+      persistOk: 'محمي من المسح التلقائي', persistNo: 'غير محمي للحين — افتح التطبيق من أيقونة الشاشة الرئيسية',
+      pending: '{n} معلقة', shiftDone: 'بدأ شفت جديد', cleared: 'تم تفريغ السرير', privacy: 'الخصوصية',
+      dnrYes: 'DNR: نعم', flags: 'التنبيهات', notes: 'ملاحظات', diag: 'التشخيص', isoShort: 'عزل', nothingSet: 'ما فيه تفاصيل'
+    }
+  };
+
+  // ---------- State ----------
+  var S = {
+    settings: { lang: 'ar', pinHash: null, salt: null, customInfusions: [], autoLockMin: 5, failCount: 0, waitUntil: 0 },
+    beds: {},
+    route: { view: 'home' },
+    filter: { kind: null, v: null },
+    locked: true,
+    lockMode: 'enter', pinBuf: '', pinFirst: '', pinMsg: '',
+    roundBed: null, skipEmpty: true,
+    lastRenderKey: '', lastActivity: Date.now(), hiddenAt: 0, persisted: null
+  };
+
+  // ---------- Helpers ----------
+  function $(s, el) { return (el || document).querySelector(s); }
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function t(k, vars) {
+    var s = (STR[S.settings.lang] || STR.en)[k];
+    if (s === undefined) s = STR.en[k] !== undefined ? STR.en[k] : k;
+    if (vars) Object.keys(vars).forEach(function (v) { s = s.replace('{' + v + '}', vars[v]); });
+    return s;
+  }
+  function bid(id) { return '<bdi dir="ltr" class="bid">' + esc(id) + '</bdi>'; }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function emptyBed(id) {
+    var lines = {};
+    LINES.forEach(function (l) { lines[l] = { on: false, detail: '' }; });
+    return {
+      id: id, status: 'empty', nurse: '', diagnosis: '', dnr: false, iso: [], o2: { type: '', detail: '' },
+      lines: lines, fall: false, restraints: false, npo: false, pi: { stage: '', site: '' },
+      infusions: [], tasks: [], round: {}, handover: '', updatedAt: 0
+    };
+  }
+  function normalizeBed(id, stored) {
+    var b = emptyBed(id);
+    if (!stored) return b;
+    Object.keys(b).forEach(function (k) { if (stored[k] !== undefined) b[k] = stored[k]; });
+    var lines = emptyBed(id).lines;
+    LINES.forEach(function (l) { lines[l] = Object.assign(lines[l], (stored.lines || {})[l] || {}); });
+    b.lines = lines;
+    b.o2 = Object.assign({ type: '', detail: '' }, stored.o2 || {});
+    b.pi = Object.assign({ stage: '', site: '' }, stored.pi || {});
+    if (!Array.isArray(b.iso)) b.iso = [];
+    if (!Array.isArray(b.infusions)) b.infusions = [];
+    if (!Array.isArray(b.tasks)) b.tasks = [];
+    if (!b.round || typeof b.round !== 'object') b.round = {};
+    return b;
+  }
+  function occupied(b) { return b.status !== 'empty'; }
+  function hasVaso(b) { return b.infusions.some(function (i) { return VASO.indexOf(i.name) >= 0; }); }
+  function flagsOf(b) {
+    return {
+      dnr: !!b.dnr, vaso: hasVaso(b), inf: b.infusions.length > 0, iso: b.iso.length > 0, o2: !!b.o2.type,
+      fall: !!b.fall, restraints: !!b.restraints, npo: !!b.npo
+    };
+  }
+  function hasAnyData(b) {
+    var e = emptyBed(b.id), x = clone(b);
+    delete x.updatedAt; delete e.updatedAt; delete x.round; delete e.round;
+    return JSON.stringify(x) !== JSON.stringify(e);
+  }
+  function setPath(obj, path, val) {
+    var parts = path.split('.'), o = obj;
+    for (var i = 0; i < parts.length - 1; i++) { o = o[parts[i]]; if (o === undefined) return; }
+    o[parts[parts.length - 1]] = val;
+  }
+  function getPath(obj, path) {
+    return path.split('.').reduce(function (o, k) { return o === undefined || o === null ? undefined : o[k]; }, obj);
+  }
+  function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function timeMin(s) { var m = /^(\d{1,2}):(\d{2})/.exec(s || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  // A task is overdue if its time is within the past 12 hours (handles shifts across midnight).
+  function isOverdue(task) {
+    if (task.done) return false;
+    var tm = timeMin(task.time); if (tm === null) return false;
+    var diff = (nowMin() - tm + 1440) % 1440;
+    return diff > 0 && diff <= 720;
+  }
+  function sortedTasks(b) {
+    var base = (nowMin() - 720 + 1440) % 1440;
+    return b.tasks.slice().sort(function (a, c) {
+      if (a.done !== c.done) return a.done ? 1 : -1;
+      var ta = timeMin(a.time), tc = timeMin(c.time);
+      if (ta === null && tc === null) return 0;
+      if (ta === null) return 1; if (tc === null) return -1;
+      return ((ta - base + 1440) % 1440) - ((tc - base + 1440) % 1440);
+    });
+  }
+  function infList() {
+    var custom = (S.settings.customInfusions || []).filter(function (n) { return STD_INF.indexOf(n) < 0; });
+    return STD_INF.concat(custom);
+  }
+
+  // ---------- Storage (IndexedDB) ----------
+  var DB = {
+    db: null,
+    open: function () {
+      return new Promise(function (res, rej) {
+        var r = indexedDB.open('hdu-board', 1);
+        r.onupgradeneeded = function () {
+          var d = r.result;
+          if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+          if (!d.objectStoreNames.contains('beds')) d.createObjectStore('beds', { keyPath: 'id' });
+        };
+        r.onsuccess = function () { DB.db = r.result; res(); };
+        r.onerror = function () { rej(r.error); };
+      });
+    },
+    req: function (store, mode, fn) {
+      return new Promise(function (res, rej) {
+        var tx = DB.db.transaction(store, mode), rq = fn(tx.objectStore(store));
+        tx.oncomplete = function () { res(rq && rq.result); };
+        tx.onerror = tx.onabort = function () { rej(tx.error); };
+      });
+    },
+    get: function (store, key) { return DB.req(store, 'readonly', function (s) { return s.get(key); }); },
+    all: function (store) { return DB.req(store, 'readonly', function (s) { return s.getAll(); }); },
+    put: function (store, val, key) { return DB.req(store, 'readwrite', function (s) { return key === undefined ? s.put(val) : s.put(val, key); }); },
+    putBeds: function (list) {
+      return new Promise(function (res, rej) {
+        var tx = DB.db.transaction('beds', 'readwrite'), st = tx.objectStore('beds');
+        list.forEach(function (b) { st.put(b); });
+        tx.oncomplete = res; tx.onerror = tx.onabort = function () { rej(tx.error); };
+      });
+    },
+    clearAll: function () {
+      return new Promise(function (res, rej) {
+        var tx = DB.db.transaction(['kv', 'beds'], 'readwrite');
+        tx.objectStore('kv').clear(); tx.objectStore('beds').clear();
+        tx.oncomplete = res; tx.onerror = tx.onabort = function () { rej(tx.error); };
+      });
+    }
+  };
+  var dirty = {}, saveTimer = null;
+  function touch(id) {
+    S.beds[id].updatedAt = Date.now();
+    dirty[id] = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flush, 250);
+  }
+  function flush() {
+    clearTimeout(saveTimer);
+    var ids = Object.keys(dirty); dirty = {};
+    if (!ids.length || !DB.db) return Promise.resolve();
+    return DB.putBeds(ids.map(function (id) { return clone(S.beds[id]); })).catch(function (e) {
+      ids.forEach(function (id) { dirty[id] = true; });
+      toast('Save failed: ' + e);
+    });
+  }
+  function saveSettings() { return DB.put('kv', clone(S.settings), 'settings'); }
+
+  // ---------- PIN ----------
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function hashPin(pin, salt) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']).then(function (key) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: PBKDF2_ITER, hash: 'SHA-256' }, key, 256);
+    }).then(hex);
+  }
+  function newSalt() { var a = new Uint8Array(16); crypto.getRandomValues(a); return hex(a.buffer); }
+
+  function pinKey(d) {
+    if (S.pinBusy) return;
+    var waitS = Math.ceil((S.settings.waitUntil - Date.now()) / 1000);
+    if (S.lockMode === 'enter' && waitS > 0) { S.pinMsg = t('pinWait', { s: waitS }); renderLock(); return; }
+    if (d === 'del') { S.pinBuf = S.pinBuf.slice(0, -1); renderLock(); return; }
+    if (S.pinBuf.length >= 4) return;
+    S.pinBuf += d; S.pinMsg = '';
+    renderLock();
+    if (S.pinBuf.length === 4) setTimeout(pinSubmit, 120);
+  }
+  function pinSubmit() {
+    var pin = S.pinBuf;
+    if (S.lockMode === 'set1') { S.pinFirst = pin; S.pinBuf = ''; S.lockMode = 'set2'; renderLock(); return; }
+    if (S.lockMode === 'set2') {
+      if (pin !== S.pinFirst) { S.pinBuf = ''; S.pinFirst = ''; S.lockMode = 'set1'; S.pinMsg = t('pinMismatch'); renderLock(); return; }
+      S.pinBusy = true;
+      var salt = newSalt();
+      hashPin(pin, salt).then(function (h) {
+        S.settings.salt = salt; S.settings.pinHash = h; S.settings.failCount = 0; S.settings.waitUntil = 0;
+        return saveSettings();
+      }).then(function () { S.pinBusy = false; unlock(); });
+      return;
+    }
+    S.pinBusy = true;
+    hashPin(pin, S.settings.salt).then(function (h) {
+      S.pinBusy = false;
+      if (h === S.settings.pinHash) {
+        S.settings.failCount = 0; S.settings.waitUntil = 0; saveSettings();
+        if (S.changingPin) { S.changingPin = false; S.lockMode = 'set1'; S.pinBuf = ''; S.pinMsg = ''; renderLock(); return; }
+        unlock();
+      } else {
+        S.settings.failCount = (S.settings.failCount || 0) + 1;
+        if (S.settings.failCount >= 5) S.settings.waitUntil = Date.now() + 30000 * Math.pow(2, Math.min(S.settings.failCount - 5, 5));
+        saveSettings();
+        S.pinBuf = ''; S.pinMsg = t('pinWrong');
+        renderLock();
+        var dots = $('.pin-dots'); if (dots) { dots.classList.add('shake'); }
+      }
+    });
+  }
+  function unlock() {
+    S.locked = false; S.pinBuf = ''; S.pinFirst = ''; S.pinMsg = ''; S.lastActivity = Date.now();
+    S.lastRenderKey = '';
+    render();
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().then(function (p) { S.persisted = p; }).catch(function () {});
+    }
+  }
+  function lock() {
+    if (S.locked) return;
+    flush();
+    S.locked = true; S.changingPin = false; S.lockMode = S.settings.pinHash ? 'enter' : 'set1'; S.pinBuf = ''; S.pinMsg = '';
+    closeModal(false);
+    render();
+  }
+
+  // ---------- Modal & toast ----------
+  var modalResolve = null;
+  function modal(opts) {
+    return new Promise(function (res) {
+      closeModal(false);
+      modalResolve = res;
+      $('#modal-root').innerHTML =
+        '<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true">' +
+        '<h3>' + opts.title + '</h3>' + (opts.msg ? '<p>' + esc(opts.msg) + '</p>' : '') +
+        '<div class="modal-btns">' +
+        (opts.noCancel ? '' : '<button class="btn" data-m="0">' + esc(t('cancel')) + '</button>') +
+        '<button class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + '" data-m="1">' + esc(opts.ok || t('ok')) + '</button>' +
+        '</div></div></div>';
+    });
+  }
+  function closeModal(val) {
+    var root = $('#modal-root'); if (root) root.innerHTML = '';
+    if (modalResolve) { var r = modalResolve; modalResolve = null; r(val); }
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+    el.textContent = msg; el.className = 'show';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.className = ''; }, 2200);
+  }
+
+  // ---------- Routing ----------
+  function parseRoute() {
+    var h = location.hash.replace(/^#\/?/, '');
+    var parts = h.split('/'), v = parts[0], arg = decodeURIComponent(parts[1] || '');
+    if (v === 'bed' && BEDS.indexOf(arg) >= 0) return { view: 'bed', bed: arg };
+    if (['rounds', 'handover', 'settings'].indexOf(v) >= 0) return { view: v };
+    return { view: 'home' };
+  }
+  function go(hash) { if (location.hash === hash) { S.route = parseRoute(); render(); } else location.hash = hash; }
+
+  // ---------- Rendering ----------
+  function render() {
+    document.documentElement.lang = S.settings.lang;
+    document.documentElement.dir = S.settings.lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = 'HDU Board';
+    if (S.locked) { renderLock(); return; }
+    var key = S.route.view + '|' + (S.route.bed || '');
+    var same = key === S.lastRenderKey, y = window.scrollY;
+    var body;
+    switch (S.route.view) {
+      case 'bed': body = viewBed(S.beds[S.route.bed]); break;
+      case 'rounds': body = viewRounds(); break;
+      case 'handover': body = viewHandover(); break;
+      case 'settings': body = viewSettings(); break;
+      default: body = viewHome();
+    }
+    $('#app').innerHTML = header() + '<main class="main view-' + S.route.view + '">' + body + '</main>';
+    S.lastRenderKey = key;
+    window.scrollTo(0, same ? y : 0);
+  }
+
+  function renderLock() {
+    var title = S.lockMode === 'set1' ? t('pinSet') : S.lockMode === 'set2' ? t('pinConfirm') : t('pinEnter');
+    var dots = '';
+    for (var i = 0; i < 4; i++) dots += '<span class="dot' + (i < S.pinBuf.length ? ' on' : '') + '"></span>';
+    var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
+    var pad = keys.map(function (k) {
+      if (!k) return '<span></span>';
+      return '<button class="key' + (k === 'del' ? ' key-del' : '') + '" data-act="pin" data-v="' + k + '" aria-label="' + (k === 'del' ? 'delete' : k) + '">' + (k === 'del' ? '⌫' : k) + '</button>';
+    }).join('');
+    $('#app').innerHTML =
+      '<div class="lock">' +
+      '<div class="lock-lang"><button class="btn btn-small" data-act="lang">' + (S.settings.lang === 'ar' ? 'English' : 'عربي') + '</button></div>' +
+      '<div class="lock-logo">🏥</div><h1>HDU Board</h1>' +
+      '<p class="lock-title">' + esc(title) + '</p>' +
+      '<div class="pin-dots" dir="ltr">' + dots + '</div>' +
+      '<p class="pin-msg">' + esc(S.pinMsg) + '</p>' +
+      '<div class="keypad" dir="ltr">' + pad + '</div>' +
+      (S.lockMode === 'enter' && !S.changingPin ? '<button class="link" data-act="forgot">' + esc(t('forgot')) + '</button>' : '') +
+      (S.changingPin || (S.lockMode !== 'enter' && S.settings.pinHash) ? '<button class="link" data-act="pinCancel">' + esc(t('cancel')) + '</button>' : '') +
+      '<p class="lock-note">🔒 ' + esc(t('privacyNote')) + '</p>' +
+      '</div>';
+    S.lastRenderKey = '';
+  }
+
+  function header() {
+    var v = S.route.view;
+    var tab = function (view, hash, label, icon) {
+      var active = v === view || (view === 'home' && v === 'bed');
+      return '<a class="tab' + (active ? ' active' : '') + '" href="' + hash + '"><span class="tab-ic">' + icon + '</span>' + esc(label) + '</a>';
+    };
+    return '<header class="top">' +
+      '<div class="brand">🏥 <span>' + esc(t('appName')) + '</span></div>' +
+      '<nav class="tabs">' +
+      tab('home', '#/', t('home'), '▦') + tab('rounds', '#/rounds', t('rounds'), '✓') +
+      tab('handover', '#/handover', t('handover'), '⇄') + tab('settings', '#/settings', t('settings'), '⚙') +
+      '</nav>' +
+      '<div class="top-actions">' +
+      '<button class="btn btn-small" data-act="lang">' + (S.settings.lang === 'ar' ? 'EN' : 'ع') + '</button>' +
+      '<button class="btn btn-small btn-lock" data-act="lock">🔒 ' + esc(t('lock')) + '</button>' +
+      '</div></header>';
+  }
+
+  function counts() {
+    var c = { occ: 0, red: 0, yellow: 0, green: 0, empty: 0, dnr: 0, vaso: 0 };
+    BEDS.forEach(function (id) {
+      var b = S.beds[id];
+      c[b.status]++;
+      if (occupied(b)) c.occ++;
+      if (b.dnr) c.dnr++;
+      if (hasVaso(b)) c.vaso++;
+    });
+    return c;
+  }
+
+  var FLAG_CHIP = {
+    dnr: function () { return '<span class="chip c-dnr">DNR</span>'; },
+    vaso: function () { return '<span class="chip c-vaso">⚠️ VASO</span>'; },
+    inf: function (b) { return '<span class="chip c-inf">💉' + (b.infusions.length > 1 ? ' ' + b.infusions.length : '') + '</span>'; },
+    iso: function (b) { return '<span class="chip c-iso">🦠 ISO ' + b.iso.map(function (x) { return x[0].toUpperCase(); }).join('/') + '</span>'; },
+    o2: function () { return '<span class="chip c-o2">O₂</span>'; },
+    fall: function () { return '<span class="chip c-fall">⬇ FALL</span>'; },
+    restraints: function () { return '<span class="chip c-rst">⛓ RST</span>'; },
+    npo: function () { return '<span class="chip c-npo">🚫 NPO</span>'; }
+  };
+  function flagLabel(k) {
+    return { dnr: 'DNR', vaso: '⚠️ ' + t('vasoBeds'), inf: '💉 ' + t('infusions'), iso: '🦠 ' + t('isolation'), o2: 'O₂',
+      fall: '⬇ ' + t('fall'), restraints: '⛓ ' + t('restraints'), npo: '🚫 NPO' }[k];
+  }
+  function chips(b) {
+    var f = flagsOf(b);
+    return FLAGS.filter(function (k) { return f[k]; }).map(function (k) { return FLAG_CHIP[k](b); }).join('');
+  }
+  function matchesFilter(b) {
+    var f = S.filter;
+    if (!f.kind) return true;
+    if (f.kind === 'color') return b.status === f.v;
+    if (f.kind === 'occ') return occupied(b);
+    return flagsOf(b)[f.v];
+  }
+  function isFilter(kind, v) { return S.filter.kind === kind && S.filter.v === v; }
+
+  // ----- Home -----
+  function viewHome() {
+    var c = counts();
+    var tile = function (kind, v, num, label, cls) {
+      return '<button class="tile ' + cls + (isFilter(kind, v) ? ' sel' : '') + '" data-act="filter" data-kind="' + kind + '" data-v="' + v + '">' +
+        '<span class="tile-n">' + num + '</span><span class="tile-l">' + esc(label) + '</span></button>';
+    };
+    var summary = '<section class="summary">' +
+      tile('occ', 'occ', c.occ + '<small>/' + BEDS.length + '</small>', t('occupied'), 't-occ') +
+      tile('color', 'red', c.red, t('red'), 't-red') +
+      tile('color', 'yellow', c.yellow, t('yellow'), 't-yellow') +
+      tile('color', 'green', c.green, t('green'), 't-green') +
+      tile('color', 'empty', c.empty, t('empty'), 't-empty') +
+      tile('flag', 'dnr', c.dnr, 'DNR', 't-dnr') +
+      tile('flag', 'vaso', c.vaso, '⚠️ ' + t('vasoBeds'), 't-vaso') +
+      '</section>';
+    var fbar = '<section class="filterbar"><span class="fb-label">' + esc(t('filterBy')) + ':</span>' +
+      FLAGS.map(function (k) {
+        return '<button class="fchip' + (isFilter('flag', k) ? ' sel' : '') + '" data-act="filter" data-kind="flag" data-v="' + k + '">' + esc(flagLabel(k)) + '</button>';
+      }).join('') +
+      (S.filter.kind ? '<button class="fchip fchip-clear" data-act="filter" data-kind="" data-v="">✕ ' + esc(t('clearFilter')) + '</button>' : '') +
+      '</section>';
+    var grid = BED_GROUPS.map(function (g) {
+      return '<div class="bed-row">' + g.map(function (id) { return card(S.beds[id]); }).join('') + '</div>';
+    }).join('');
+    return summary + fbar + '<section class="grid">' + grid + '</section>' +
+      '<div class="home-foot"><button class="btn" data-act="newShift">🔄 ' + esc(t('newShift')) + '</button></div>';
+  }
+  function card(b) {
+    var pend = b.tasks.filter(function (x) { return !x.done; });
+    var od = pend.filter(isOverdue).length;
+    var dim = S.filter.kind && !matchesFilter(b) ? ' dim' : '';
+    var inner = '<div class="card-top">' + bid(b.id) + '<span class="st">' + esc(t(b.status)) + '</span></div>';
+    if (occupied(b) || hasAnyData(b)) {
+      inner += (b.diagnosis ? '<div class="dx">' + esc(b.diagnosis) + '</div>' : '') +
+        (b.nurse ? '<div class="nurse">👤 ' + esc(b.nurse) + '</div>' : '') +
+        '<div class="chips">' + chips(b) + '</div>' +
+        (pend.length ? '<div class="tmini' + (od ? ' od' : '') + '">⏱ ' + esc(t('pending', { n: pend.length })) + (od ? ' · ' + od + ' ' + esc(t('overdue')) : '') + '</div>' : '');
+    }
+    return '<div class="card s-' + b.status + dim + '" role="button" tabindex="0" data-act="open" data-bed="' + esc(b.id) + '">' + inner + '</div>';
+  }
+
+  // ----- Bed page -----
+  function seg(field, options, current, labelFn, extraCls) {
+    return '<div class="seg ' + (extraCls || '') + '">' + options.map(function (o) {
+      var val = o.v, sel = String(current) === String(val);
+      return '<button class="segb' + (sel ? ' sel' : '') + (o.cls ? ' ' + o.cls : '') + '" data-act="set" data-f="' + field + '" data-v="' + esc(val) + '"' +
+        (o.type ? ' data-type="' + o.type + '"' : '') + '>' + esc(labelFn ? labelFn(o) : o.label) + '</button>';
+    }).join('') + '</div>';
+  }
+  function toggleBtn(field, on, label, cls) {
+    return '<button class="tog' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '" data-act="toggle" data-f="' + field + '" aria-pressed="' + !!on + '">' +
+      '<span class="tog-box">' + (on ? '✓' : '') + '</span>' + esc(label) + '</button>';
+  }
+  function viewBed(b) {
+    var idx = BEDS.indexOf(b.id);
+    var prevId = BEDS[(idx - 1 + BEDS.length) % BEDS.length], nextId = BEDS[(idx + 1) % BEDS.length];
+    var h = '';
+    h += '<div class="bed-head s-' + b.status + '">' +
+      '<a class="btn btn-small" href="#/">' + (S.settings.lang === 'ar' ? '→' : '←') + ' ' + esc(t('back')) + '</a>' +
+      '<div class="bed-title"><span class="muted">' + esc(t('bed')) + '</span> ' + bid(b.id) + '</div>' +
+      '<div class="bed-nav"><a class="btn btn-small" href="#/bed/' + encodeURIComponent(prevId) + '">‹ ' + bid(prevId) + '</a>' +
+      '<a class="btn btn-small" href="#/bed/' + encodeURIComponent(nextId) + '">' + bid(nextId) + ' ›</a></div></div>';
+
+    // Status
+    h += '<section class="panel"><h2>' + esc(t('status')) + '</h2><div class="status-btns">' +
+      STATUSES.map(function (s) {
+        return '<button class="stb stb-' + s + (b.status === s ? ' sel' : '') + '" data-act="status" data-v="' + s + '">' + esc(t(s)) + '</button>';
+      }).join('') + '</div></section>';
+
+    // Basics
+    h += '<section class="panel two"><label class="fld"><span>' + esc(t('nurse')) + '</span>' +
+      '<input type="text" dir="auto" data-f="nurse" value="' + esc(b.nurse) + '" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40"></label>' +
+      '<label class="fld"><span>' + esc(t('diagnosis')) + '</span>' +
+      '<input type="text" dir="auto" data-f="diagnosis" value="' + esc(b.diagnosis) + '" autocomplete="off" maxlength="80"></label></section>';
+
+    // DNR + isolation
+    h += '<section class="panel two">' +
+      '<div><h2>DNR</h2>' + seg('dnr', [{ v: false, label: t('no'), type: 'bool' }, { v: true, label: t('yes'), type: 'bool', cls: 'dnr-yes' }], b.dnr, null, 'big') + '</div>' +
+      '<div><h2>' + esc(t('isolation')) + '</h2><div class="seg big">' +
+      '<button class="segb' + (b.iso.length ? '' : ' sel') + '" data-act="iso" data-v="none">' + esc(t('none')) + '</button>' +
+      ISO.map(function (k) { return '<button class="segb' + (b.iso.indexOf(k) >= 0 ? ' sel iso-on' : '') + '" data-act="iso" data-v="' + k + '">' + esc(t(k)) + '</button>'; }).join('') +
+      '</div></div></section>';
+
+    // Oxygen
+    h += '<section class="panel"><h2>' + esc(t('oxygen')) + '</h2><div class="seg wrap">' +
+      '<button class="segb' + (b.o2.type ? '' : ' sel') + '" data-act="set" data-f="o2.type" data-v="">' + esc(t('none')) + '</button>' +
+      O2.map(function (k) { return '<button class="segb' + (b.o2.type === k ? ' sel' : '') + '" data-act="set" data-f="o2.type" data-v="' + k + '">' + esc(t('o2_' + k)) + '</button>'; }).join('') +
+      '</div>' + (b.o2.type ? '<label class="fld inline"><span>' + esc(t('o2Detail')) + '</span><input type="text" dir="auto" data-f="o2.detail" value="' + esc(b.o2.detail) + '" autocomplete="off" maxlength="40"></label>' : '') +
+      '</section>';
+
+    // Safety
+    h += '<section class="panel"><h2>' + esc(t('safety')) + '</h2><div class="togs">' +
+      toggleBtn('fall', b.fall, t('fall')) + toggleBtn('restraints', b.restraints, t('restraints')) + toggleBtn('npo', b.npo, t('npo')) +
+      '</div><h3>' + esc(t('pi')) + '</h3><div class="seg wrap">' +
+      '<button class="segb' + (b.pi.stage ? '' : ' sel') + '" data-act="set" data-f="pi.stage" data-v="">' + esc(t('none')) + '</button>' +
+      PI_STAGES.map(function (s) {
+        var lbl = s === 'U' ? t('stage_U') : s === 'DTI' ? t('stage_DTI') : t('stage') + ' ' + s;
+        return '<button class="segb' + (b.pi.stage === s ? ' sel' : '') + '" data-act="set" data-f="pi.stage" data-v="' + s + '">' + esc(lbl) + '</button>';
+      }).join('') + '</div>' +
+      (b.pi.stage ? '<label class="fld inline"><span>' + esc(t('piSite')) + '</span><input type="text" dir="auto" data-f="pi.site" value="' + esc(b.pi.site) + '" autocomplete="off" maxlength="60"></label>' : '') +
+      '</section>';
+
+    // Lines
+    h += '<section class="panel"><h2>' + esc(t('lines')) + '</h2><div class="lines">' +
+      LINES.map(function (l) {
+        var ln = b.lines[l];
+        return '<div class="line-row">' + toggleBtn('lines.' + l + '.on', ln.on, t(l)) +
+          (ln.on ? '<input type="text" dir="auto" class="line-detail" placeholder="' + esc(t('lineDetail')) + '" data-f="lines.' + l + '.detail" value="' + esc(ln.detail) + '" autocomplete="off" maxlength="60">' : '') +
+          '</div>';
+      }).join('') + '</div></section>';
+
+    // Infusions
+    var selected = b.infusions.map(function (i) { return i.name; });
+    h += '<section class="panel"><h2>💉 ' + esc(t('infusions')) + '</h2><div class="inf-chips">' +
+      infList().map(function (n) {
+        var on = selected.indexOf(n) >= 0;
+        return '<button class="ichip' + (on ? ' on' : '') + (VASO.indexOf(n) >= 0 ? ' vaso' : '') + '" data-act="inf" data-v="' + esc(n) + '" dir="ltr">' +
+          (VASO.indexOf(n) >= 0 ? '⚠️ ' : '') + esc(n) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="inf-other"><input type="text" id="otherInf" placeholder="' + esc(t('otherPh')) + '" autocomplete="off" maxlength="40" dir="auto">' +
+      '<button class="btn" data-act="infOther">+ ' + esc(t('other').replace('…', '')) + '</button></div>' +
+      (b.infusions.length ? '<div class="inf-list">' + b.infusions.map(function (inf, i) {
+        return '<div class="inf-item' + (VASO.indexOf(inf.name) >= 0 ? ' vaso' : '') + '">' +
+          '<div class="inf-name" dir="ltr">' + (VASO.indexOf(inf.name) >= 0 ? '⚠️ ' : '💉 ') + esc(inf.name) + '</div>' +
+          '<label class="fld sm"><span>' + esc(t('rate')) + ' <em>(' + esc(t('optional')) + ')</em></span><input type="text" dir="ltr" data-f="infusions.' + i + '.rate" value="' + esc(inf.rate) + '" placeholder="' + esc(t('ratePh')) + '" autocomplete="off" maxlength="30"></label>' +
+          '<label class="fld sm"><span>' + esc(t('conc')) + ' <em>(' + esc(t('optional')) + ')</em></span><input type="text" dir="ltr" data-f="infusions.' + i + '.conc" value="' + esc(inf.conc) + '" placeholder="' + esc(t('concPh')) + '" autocomplete="off" maxlength="30"></label>' +
+          '<button class="btn btn-small btn-ghost-danger" data-act="infDel" data-i="' + i + '" aria-label="' + esc(t('remove')) + '">✕</button>' +
+          '</div>';
+      }).join('') + '</div>' : '') +
+      '</section>';
+
+    // Tasks
+    h += '<section class="panel"><h2>⏱ ' + esc(t('tasks')) + '</h2>' +
+      '<div class="task-add"><select id="tCat">' + TASK_CATS.map(function (c) { return '<option value="' + c + '">' + esc(t('task_' + c)) + '</option>'; }).join('') + '</select>' +
+      '<input type="text" dir="auto" id="tText" placeholder="' + esc(t('taskPh')) + '" autocomplete="off" maxlength="80">' +
+      '<input type="time" id="tTime">' +
+      '<button class="btn btn-primary" data-act="taskAdd">+ ' + esc(t('addTask')) + '</button></div>' +
+      taskList(b, true) + '</section>';
+
+    // Handover
+    h += '<section class="panel"><h2>' + esc(t('handoverNotes')) + '</h2>' +
+      '<textarea dir="auto" data-f="handover" rows="4" placeholder="' + esc(t('handoverPh')) + '">' + esc(b.handover) + '</textarea></section>';
+
+    h += '<section class="panel danger-zone"><button class="btn btn-danger btn-wide" data-act="clearBed" data-bed="' + esc(b.id) + '">🧹 ' + esc(t('clearBed')) + '</button>' +
+      '<p class="muted small">🔒 ' + esc(t('privacyNote')) + '</p></section>';
+    return h;
+  }
+  function taskList(b, editable) {
+    if (!b.tasks.length) return '<p class="muted">' + esc(t('noTasks')) + '</p>';
+    return '<ul class="tasks">' + sortedTasks(b).map(function (tk) {
+      var od = isOverdue(tk);
+      return '<li class="task' + (tk.done ? ' done' : '') + (od ? ' od' : '') + '">' +
+        '<button class="tchk" data-act="taskDone" data-bed="' + esc(b.id) + '" data-id="' + tk.id + '" aria-pressed="' + !!tk.done + '">' + (tk.done ? '✓' : '') + '</button>' +
+        '<span class="ttime" dir="ltr">' + esc(tk.time || '--:--') + '</span>' +
+        '<span class="tcat tc-' + tk.cat + '">' + esc(t('task_' + tk.cat)) + '</span>' +
+        '<span class="ttext">' + esc(tk.text) + (od ? ' <b class="od-tag">' + esc(t('overdue')) + '</b>' : '') + '</span>' +
+        (editable ? '<button class="btn btn-small btn-ghost-danger" data-act="taskDel" data-id="' + tk.id + '" aria-label="' + esc(t('remove')) + '">✕</button>' : '') +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+
+  // ----- Rounds -----
+  function roundBeds() { return BEDS.filter(function (id) { return !S.skipEmpty || occupied(S.beds[id]); }); }
+  function roundLeft(id) { var r = S.beds[id].round; return ROUND_ITEMS.filter(function (k) { return !r[k]; }).length; }
+  function viewRounds() {
+    var list = roundBeds();
+    var doneN = list.filter(function (id) { return roundLeft(id) === 0; }).length;
+    var h = '<section class="panel round-top"><div class="round-prog"><div class="bar"><span style="width:' + (list.length ? Math.round(doneN / list.length * 100) : 0) + '%"></span></div>' +
+      '<b>' + esc(t('roundDone', { n: doneN, t: list.length })) + '</b></div>' +
+      toggleBtnRaw('skipEmpty', S.skipEmpty, t('skipEmpty')) + '</section>';
+    if (!list.length) return h + '<p class="muted center">' + esc(t('noBeds')) + '</p>';
+    if (!S.roundBed || list.indexOf(S.roundBed) < 0) {
+      S.roundBed = list.filter(function (id) { return roundLeft(id) > 0; })[0] || list[0];
+    }
+    var left = list.filter(function (id) { return roundLeft(id) > 0; });
+    h += '<section class="panel"><h3>' + esc(t('remaining')) + ' (' + left.length + ')</h3><div class="rchips">' +
+      (left.length ? '' : '<span class="all-done">' + esc(t('allDone')) + '</span>') +
+      list.map(function (id) {
+        var l = roundLeft(id), b = S.beds[id];
+        return '<button class="rchip s-' + b.status + (l === 0 ? ' rdone' : '') + (id === S.roundBed ? ' cur' : '') + '" data-act="roundGo" data-bed="' + esc(id) + '">' +
+          bid(id) + (l === 0 ? ' ✓' : '') + '</button>';
+      }).join('') + '</div></section>';
+
+    var b = S.beds[S.roundBed], i = list.indexOf(S.roundBed);
+    h += '<section class="panel round-bed s-' + b.status + '">' +
+      '<div class="rb-head"><div class="rb-id">' + bid(b.id) + '<span class="st">' + esc(t(b.status)) + '</span></div>' +
+      '<div class="rb-info">' + (b.diagnosis ? '<div class="dx">' + esc(b.diagnosis) + '</div>' : '') +
+      (b.nurse ? '<div class="nurse">👤 ' + esc(b.nurse) + '</div>' : '') + '<div class="chips">' + chips(b) + '</div></div>' +
+      '<a class="btn btn-small" href="#/bed/' + encodeURIComponent(b.id) + '">' + esc(t('openBed')) + '</a></div>' +
+      '<div class="rlist">' + ROUND_ITEMS.map(function (k) {
+        var on = !!b.round[k];
+        return '<button class="ritem' + (on ? ' on' : '') + '" data-act="roundTick" data-k="' + k + '"><span class="tog-box">' + (on ? '✓' : '') + '</span>' + esc(t('r_' + k)) + '</button>';
+      }).join('') + '</div>' +
+      '<p class="rleft">' + (roundLeft(b.id) ? esc(t('itemsLeft', { n: roundLeft(b.id) })) : '✓') + '</p>' +
+      (b.tasks.some(function (x) { return !x.done; }) ? '<h3>⏱ ' + esc(t('tasks')) + '</h3>' + taskList({ id: b.id, tasks: b.tasks.filter(function (x) { return !x.done; }) }, false) : '') +
+      '<div class="rnav"><button class="btn btn-big" data-act="roundGo" data-bed="' + esc(list[(i - 1 + list.length) % list.length]) + '">' + (S.settings.lang === 'ar' ? '→ ' : '← ') + esc(t('prev')) + '</button>' +
+      '<button class="btn btn-big btn-primary" data-act="roundNext">' + esc(t('next')) + (S.settings.lang === 'ar' ? ' ←' : ' →') + '</button></div>' +
+      '</section>';
+    return h;
+  }
+  function toggleBtnRaw(key, on, label) {
+    return '<button class="tog' + (on ? ' on' : '') + '" data-act="uiToggle" data-k="' + key + '"><span class="tog-box">' + (on ? '✓' : '') + '</span>' + esc(label) + '</button>';
+  }
+
+  // ----- Handover -----
+  function viewHandover() {
+    var c = counts();
+    var now = new Date();
+    var h = '<section class="panel ho-head"><div><h2>' + esc(t('handoverTitle')) + '</h2>' +
+      '<p class="muted">' + esc(t('generated')) + ': <bdi dir="ltr">' + now.toLocaleDateString('en-GB') + ' ' + now.toTimeString().slice(0, 5) + '</bdi></p></div>' +
+      '<div class="ho-sum">' +
+      '<span>' + esc(t('occupied')) + ' <b>' + c.occ + '/' + BEDS.length + '</b></span>' +
+      '<span class="p-red">' + esc(t('red')) + ' <b>' + c.red + '</b></span>' +
+      '<span class="p-yellow">' + esc(t('yellow')) + ' <b>' + c.yellow + '</b></span>' +
+      '<span class="p-green">' + esc(t('green')) + ' <b>' + c.green + '</b></span>' +
+      '<span class="p-empty">' + esc(t('empty')) + ' <b>' + c.empty + '</b></span>' +
+      '<span class="p-dnr">DNR <b>' + c.dnr + '</b></span>' +
+      '<span class="p-vaso">⚠️ ' + esc(t('vasoBeds')) + ' <b>' + c.vaso + '</b></span>' +
+      '</div><button class="btn no-print" data-act="print">🖨 ' + esc(t('print')) + '</button></section>';
+    var empties = [];
+    BEDS.forEach(function (id) {
+      var b = S.beds[id];
+      if (!occupied(b) && !hasAnyData(b)) { empties.push(id); return; }
+      h += hoBlock(b);
+    });
+    if (empties.length) h += '<section class="panel ho-empty"><b>' + esc(t('emptyBeds')) + ' (' + empties.length + '):</b> ' + empties.map(bid).join(S.settings.lang === 'ar' ? '، ' : ', ') + '</section>';
+    return h;
+  }
+  function hoBlock(b) {
+    var rows = [];
+    var L = function (label, val, cls) { rows.push('<div class="ho-row' + (cls ? ' ' + cls : '') + '"><span class="ho-l">' + esc(label) + '</span><span class="ho-v">' + val + '</span></div>'); };
+    if (b.diagnosis) L(t('diag'), '<div dir="auto">' + esc(b.diagnosis) + '</div>');
+    var flags = [];
+    if (b.dnr) flags.push('<b class="txt-dnr">DNR</b>');
+    if (b.iso.length) flags.push('🦠 ' + esc(t('isoShort')) + ': ' + b.iso.map(function (x) { return esc(t(x)); }).join(' + '));
+    if (b.o2.type) flags.push('O₂: ' + esc(t('o2_' + b.o2.type)) + (b.o2.detail ? ' <bdi dir="ltr">(' + esc(b.o2.detail) + ')</bdi>' : ''));
+    if (b.fall) flags.push('⬇ ' + esc(t('fall')));
+    if (b.restraints) flags.push('⛓ ' + esc(t('restraints')));
+    if (b.npo) flags.push('🚫 NPO');
+    if (b.pi.stage) flags.push(esc(t('pi')) + ': ' + esc(b.pi.stage === 'U' ? t('stage_U') : b.pi.stage === 'DTI' ? 'DTI' : t('stage') + ' ' + b.pi.stage) + (b.pi.site ? ' — <bdi>' + esc(b.pi.site) + '</bdi>' : ''));
+    if (flags.length) L(t('flags'), flags.join(' · '));
+    var lines = LINES.filter(function (l) { return b.lines[l].on; }).map(function (l) {
+      return esc(t(l)) + (b.lines[l].detail ? ' <span class="muted">(<bdi>' + esc(b.lines[l].detail) + '</bdi>)</span>' : '');
+    });
+    if (lines.length) L(t('lines'), lines.join(' · '));
+    if (b.infusions.length) L(t('infusions'), b.infusions.map(function (i) {
+      var extra = [i.rate, i.conc].filter(Boolean).map(esc).join(' — ');
+      return '<bdi dir="ltr" class="' + (VASO.indexOf(i.name) >= 0 ? 'txt-vaso' : '') + '">' + (VASO.indexOf(i.name) >= 0 ? '⚠️ ' : '💉 ') + esc(i.name) + (extra ? ' [' + extra + ']' : '') + '</bdi>';
+    }).join('<br>'));
+    var pend = sortedTasks(b).filter(function (x) { return !x.done; });
+    if (pend.length) L(t('tasks'), pend.map(function (tk) {
+      return (isOverdue(tk) ? '<b class="txt-od">' : '') + '<bdi dir="ltr">' + esc(tk.time || '--:--') + '</bdi> ' + esc(t('task_' + tk.cat)) + ': <bdi>' + esc(tk.text) + '</bdi>' + (isOverdue(tk) ? ' (' + esc(t('overdue')) + ')</b>' : '');
+    }).join('<br>'));
+    if (b.handover) L(t('notes'), '<div dir="auto" class="ho-notes">' + esc(b.handover) + '</div>');
+    return '<section class="panel ho-bed s-' + b.status + '"><div class="ho-title"><a href="#/bed/' + encodeURIComponent(b.id) + '">' + bid(b.id) + '</a>' +
+      '<span class="pill p-' + b.status + '">' + esc(t(b.status)) + '</span>' + (b.dnr ? '<span class="pill p-dnr">DNR</span>' : '') +
+      (b.nurse ? '<span class="ho-nurse">👤 ' + esc(b.nurse) + '</span>' : '') + '</div>' +
+      (rows.length ? rows.join('') : '<p class="muted">' + esc(t('nothingSet')) + '</p>') + '</section>';
+  }
+
+  // ----- Settings -----
+  function viewSettings() {
+    var custom = (S.settings.customInfusions || []);
+    var persistTxt = S.persisted === true ? '✅ ' + t('persistOk') : S.persisted === false ? '⚠️ ' + t('persistNo') : '';
+    return '<section class="panel"><h2>' + esc(t('lang')) + '</h2><div class="seg big">' +
+      '<button class="segb' + (S.settings.lang === 'ar' ? ' sel' : '') + '" data-act="setLang" data-v="ar">عربي</button>' +
+      '<button class="segb' + (S.settings.lang === 'en' ? ' sel' : '') + '" data-act="setLang" data-v="en">English</button></div></section>' +
+      '<section class="panel"><h2>🔒 PIN</h2><button class="btn" data-act="changePin">' + esc(t('changePin')) + '</button>' +
+      '<h3>' + esc(t('autoLock')) + '</h3><div class="seg">' + [1, 2, 5, 10, 15].map(function (m) {
+        return '<button class="segb' + (S.settings.autoLockMin === m ? ' sel' : '') + '" data-act="autoLock" data-v="' + m + '">' + m + '</button>';
+      }).join('') + '</div></section>' +
+      '<section class="panel"><h2>💉 ' + esc(t('customInf')) + '</h2>' +
+      (custom.length ? '<div class="inf-chips">' + custom.map(function (n) {
+        return '<span class="ichip on" dir="ltr">' + esc(n) + ' <button class="x" data-act="delCustom" data-v="' + esc(n) + '" aria-label="' + esc(t('remove')) + '">✕</button></span>';
+      }).join('') + '</div>' : '<p class="muted">' + esc(t('noCustom')) + '</p>') + '</section>' +
+      '<section class="panel"><h2>🔄 ' + esc(t('newShift')) + '</h2><p class="muted">' + esc(t('newShiftMsg')) + '</p>' +
+      '<button class="btn" data-act="newShift">' + esc(t('newShift')) + '</button></section>' +
+      '<section class="panel"><h2>' + esc(t('privacy')) + '</h2><p>🔒 ' + esc(t('privacyNote')) + '</p><p class="muted">' + esc(t('about')) + '</p>' +
+      (persistTxt ? '<p class="small">' + esc(t('storage')) + ': ' + esc(persistTxt) + '</p>' : '') + '</section>' +
+      '<section class="panel danger-zone"><button class="btn btn-danger" data-act="eraseAll">⚠️ ' + esc(t('eraseAll')) + '</button></section>' +
+      '<p class="muted small center">HDU Board v1.0 · offline · no server</p>';
+  }
+
+  // ---------- Actions ----------
+  function curBed() { return S.route.view === 'bed' ? S.beds[S.route.bed] : null; }
+
+  function clearBed(id) {
+    return modal({ title: esc(t('clearBedQ', { bed: '§' })).replace('§', bid(id)), msg: t('clearBedMsg'), ok: t('clearConfirm'), danger: true }).then(function (ok) {
+      if (!ok) return false;
+      S.beds[id] = emptyBed(id);
+      touch(id);
+      return flush().then(function () { toast(t('cleared') + ' — ' + id); render(); return true; });
+    });
+  }
+  function newShift() {
+    modal({ title: esc(t('newShiftQ')), msg: t('newShiftMsg'), ok: t('newShiftOk') }).then(function (ok) {
+      if (!ok) return;
+      BEDS.forEach(function (id) {
+        var b = S.beds[id];
+        b.tasks = b.tasks.filter(function (x) { return !x.done; });
+        b.round = {};
+        touch(id);
+      });
+      S.roundBed = null;
+      flush().then(function () { toast(t('shiftDone')); render(); });
+    });
+  }
+
+  var ACTIONS = {
+    pin: function (el) { pinKey(el.dataset.v); },
+    pinCancel: function () { S.changingPin = false; S.lockMode = 'enter'; S.pinBuf = ''; S.pinMsg = ''; S.locked = false; render(); },
+    forgot: function () {
+      modal({ title: esc(t('forgot')), msg: t('forgotMsg'), ok: t('eraseAll'), danger: true }).then(function (ok) {
+        if (!ok) return;
+        return modal({ title: esc(t('eraseAll')), msg: t('eraseAllMsg'), ok: t('eraseAll'), danger: true }).then(function (ok2) { if (ok2) eraseAll(); });
+      });
+    },
+    lang: function () { S.settings.lang = S.settings.lang === 'ar' ? 'en' : 'ar'; saveSettings(); S.lastRenderKey = ''; render(); },
+    setLang: function (el) { S.settings.lang = el.dataset.v; saveSettings(); render(); },
+    lock: function () { lock(); },
+    filter: function (el) {
+      var k = el.dataset.kind || null, v = el.dataset.v || null;
+      if (!k || isFilter(k, v)) S.filter = { kind: null, v: null }; else S.filter = { kind: k, v: v };
+      render();
+    },
+    open: function (el) { go('#/bed/' + encodeURIComponent(el.dataset.bed)); },
+    status: function (el) {
+      var b = curBed(), v = el.dataset.v;
+      if (v === 'empty' && b.status !== 'empty' || v === 'empty' && hasAnyData(b)) { clearBed(b.id); return; }
+      b.status = v; touch(b.id); render();
+    },
+    set: function (el) {
+      var b = curBed(); if (!b) return;
+      var v = el.dataset.v;
+      if (el.dataset.type === 'bool') v = v === 'true';
+      setPath(b, el.dataset.f, v);
+      if (el.dataset.f === 'o2.type' && !v) b.o2.detail = '';
+      if (el.dataset.f === 'pi.stage' && !v) b.pi.site = '';
+      touch(b.id); render();
+    },
+    toggle: function (el) {
+      var b = curBed(); if (!b) return;
+      setPath(b, el.dataset.f, !getPath(b, el.dataset.f));
+      touch(b.id); render();
+    },
+    iso: function (el) {
+      var b = curBed(), v = el.dataset.v;
+      if (v === 'none') b.iso = [];
+      else if (b.iso.indexOf(v) >= 0) b.iso = b.iso.filter(function (x) { return x !== v; });
+      else b.iso = b.iso.concat([v]);
+      touch(b.id); render();
+    },
+    inf: function (el) {
+      var b = curBed(), n = el.dataset.v;
+      var i = b.infusions.map(function (x) { return x.name; }).indexOf(n);
+      if (i >= 0) b.infusions.splice(i, 1); else b.infusions.push({ name: n, rate: '', conc: '' });
+      touch(b.id); render();
+    },
+    infDel: function (el) { var b = curBed(); b.infusions.splice(+el.dataset.i, 1); touch(b.id); render(); },
+    infOther: function () {
+      var b = curBed(), inp = $('#otherInf'), n = (inp.value || '').trim().replace(/\s+/g, ' ');
+      if (!n) { inp.focus(); return; }
+      var existing = infList().filter(function (x) { return x.toLowerCase() === n.toLowerCase(); })[0];
+      if (existing) n = existing;
+      else { S.settings.customInfusions = (S.settings.customInfusions || []).concat([n]); saveSettings(); }
+      if (!b.infusions.some(function (x) { return x.name === n; })) b.infusions.push({ name: n, rate: '', conc: '' });
+      touch(b.id); render();
+    },
+    delCustom: function (el) {
+      S.settings.customInfusions = S.settings.customInfusions.filter(function (x) { return x !== el.dataset.v; });
+      saveSettings(); render();
+    },
+    taskAdd: function () {
+      var b = curBed(), text = $('#tText').value.trim();
+      if (!text) { $('#tText').focus(); return; }
+      b.tasks.push({ id: uid(), cat: $('#tCat').value, text: text, time: $('#tTime').value || '', done: false });
+      var cat = $('#tCat').value;
+      touch(b.id); render();
+      $('#tCat').value = cat;
+      var tt = $('#tText'); if (tt) tt.focus();
+    },
+    taskDone: function (el) {
+      var b = S.beds[el.dataset.bed]; if (!b) return;
+      var tk = b.tasks.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!tk) return;
+      tk.done = !tk.done; touch(b.id); render();
+    },
+    taskDel: function (el) { var b = curBed(); b.tasks = b.tasks.filter(function (x) { return x.id !== el.dataset.id; }); touch(b.id); render(); },
+    clearBed: function (el) { clearBed(el.dataset.bed); },
+    newShift: newShift,
+    roundGo: function (el) { S.roundBed = el.dataset.bed; render(); },
+    roundTick: function (el) { var b = S.beds[S.roundBed]; b.round[el.dataset.k] = !b.round[el.dataset.k]; touch(b.id); render(); },
+    roundNext: function () {
+      var list = roundBeds(), i = list.indexOf(S.roundBed);
+      for (var k = 1; k <= list.length; k++) {
+        var id = list[(i + k) % list.length];
+        if (roundLeft(id) > 0) { S.roundBed = id; render(); return; }
+      }
+      S.roundBed = list[(i + 1) % list.length]; render();
+    },
+    uiToggle: function (el) { S[el.dataset.k] = !S[el.dataset.k]; S.roundBed = null; render(); },
+    print: function () { window.print(); },
+    changePin: function () { flush(); S.locked = true; S.changingPin = true; S.lockMode = 'enter'; S.pinBuf = ''; S.pinMsg = ''; render(); },
+    autoLock: function (el) { S.settings.autoLockMin = +el.dataset.v; saveSettings(); render(); },
+    eraseAll: function () {
+      modal({ title: esc(t('eraseAll')), msg: t('eraseAllMsg'), ok: t('eraseAll'), danger: true }).then(function (ok) { if (ok) eraseAll(); });
+    }
+  };
+
+  function eraseAll() {
+    DB.clearAll().then(function () {
+      var lang = S.settings.lang;
+      S.settings = { lang: lang, pinHash: null, salt: null, customInfusions: [], autoLockMin: 5, failCount: 0, waitUntil: 0 };
+      BEDS.forEach(function (id) { S.beds[id] = emptyBed(id); });
+      saveSettings();
+      S.locked = true; S.lockMode = 'set1'; S.pinBuf = ''; S.pinMsg = '';
+      location.hash = '#/';
+      render();
+    });
+  }
+
+  // ---------- Events ----------
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-m]');
+    if (m) { closeModal(m.dataset.m === '1'); return; }
+    if (e.target.classList && e.target.classList.contains('modal-bg')) { closeModal(false); return; }
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var fn = ACTIONS[el.dataset.act];
+    if (fn) { e.preventDefault(); fn(el); }
+  });
+  document.addEventListener('input', function (e) {
+    var el = e.target, b = curBed();
+    if (!b || !el.dataset || !el.dataset.f) return;
+    setPath(b, el.dataset.f, el.value);
+    touch(b.id);
+  });
+  document.addEventListener('keydown', function (e) {
+    S.lastActivity = Date.now();
+    if (S.locked) {
+      if (/^[0-9]$/.test(e.key)) pinKey(e.key);
+      else if (e.key === 'Backspace') pinKey('del');
+      return;
+    }
+    if (e.key === 'Escape' && modalResolve) closeModal(false);
+    if (e.key === 'Enter') {
+      if (e.target.id === 'tText') { e.preventDefault(); ACTIONS.taskAdd(); }
+      if (e.target.id === 'otherInf') { e.preventDefault(); ACTIONS.infOther(); }
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) { e.preventDefault(); ACTIONS.open(e.target); }
+  });
+  ['pointerdown', 'touchstart', 'scroll'].forEach(function (ev) {
+    window.addEventListener(ev, function () { S.lastActivity = Date.now(); }, { passive: true });
+  });
+  window.addEventListener('hashchange', function () { S.route = parseRoute(); if (!S.locked) render(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      S.hiddenAt = Date.now(); flush();
+      document.body.classList.add('veil');
+    } else {
+      document.body.classList.remove('veil');
+      if (!S.locked && S.hiddenAt && Date.now() - S.hiddenAt > HIDDEN_LOCK_MS) lock();
+    }
+  });
+  window.addEventListener('pagehide', flush);
+  setInterval(function () {
+    var idle = Date.now() - S.lastActivity > (S.settings.autoLockMin || 5) * 60000;
+    if (!S.locked && idle) lock();
+    // abandoned "change PIN" screen falls back to the normal lock screen
+    if (S.locked && idle && S.settings.pinHash && (S.lockMode !== 'enter' || S.changingPin)) {
+      S.changingPin = false; S.lockMode = 'enter'; S.pinBuf = ''; S.pinMsg = ''; renderLock();
+    }
+    // refresh overdue markers on the board every minute (only when not typing)
+    if (!S.locked && (S.route.view === 'home' || S.route.view === 'handover') && !modalResolve) {
+      var a = document.activeElement;
+      if (!a || ['INPUT', 'TEXTAREA', 'SELECT'].indexOf(a.tagName) < 0) render();
+    }
+  }, 30000);
+
+  // ---------- Boot ----------
+  function boot() {
+    if (!window.indexedDB || !window.crypto || !crypto.subtle) {
+      $('#app').innerHTML = '<div class="lock"><h1>HDU Board</h1><p>This browser cannot store data securely (needs HTTPS + IndexedDB).</p></div>';
+      return;
+    }
+    DB.open().then(function () {
+      return Promise.all([DB.get('kv', 'settings'), DB.all('beds')]);
+    }).then(function (r) {
+      if (r[0]) S.settings = Object.assign(S.settings, r[0]);
+      var stored = {};
+      (r[1] || []).forEach(function (b) { stored[b.id] = b; });
+      BEDS.forEach(function (id) { S.beds[id] = normalizeBed(id, stored[id]); });
+      S.route = parseRoute();
+      S.locked = true;
+      S.lockMode = S.settings.pinHash ? 'enter' : 'set1';
+      if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function (p) { S.persisted = p; });
+      render();
+    }).catch(function (e) {
+      $('#app').innerHTML = '<div class="lock"><h1>HDU Board</h1><p>Storage error: ' + esc(e && e.message || e) + '</p></div>';
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  }
+  boot();
+})();
