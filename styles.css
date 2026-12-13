@@ -304,3 +304,16 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
 .abed-n { font-size: 14px; font-weight: 600; color: #334155; unicode-bidi: plaintext; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .abed.mine { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
 .abed.mine .abed-n { color: #fff; }
+
+/* ----- Off unit ----- */
+.summary { grid-template-columns: repeat(8, 1fr); }
+@media (max-width: 900px) { .summary { grid-template-columns: repeat(4, 1fr); } }
+.t-out .tile-n { color: #7c3aed; }
+.c-out { background: #f3e8ff; color: #6b21a8; border-color: #c4b5fd; }
+.card.is-out { border-style: dashed; border-color: #7c3aed; }
+.out-panel.is-out { border: 2px dashed #7c3aed; background: #faf5ff; }
+.out-panel .seg { margin-top: 6px; }
+.out-detail { margin-top: 10px; max-width: 320px; }
+.out-back { margin-top: 12px; min-height: 52px; font-size: 17px; }
+.txt-out { color: #6b21a8; }
+.btn-update { background: #fde68a; border-color: #f59e0b; color: #78350f; font-weight: 800; }

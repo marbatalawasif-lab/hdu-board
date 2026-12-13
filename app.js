@@ -24,7 +24,8 @@
   var PI_STAGES = ['1', '2', '3', '4', 'U', 'DTI'];
   var TASK_CATS = ['med', 'lab', 'img', 'consult', 'other'];
   var ROUND_ITEMS = ['seen', 'vitals', 'pumps', 'lines', 'skin', 'safety', 'fluids', 'pain'];
-  var FLAGS = ['dnr', 'vaso', 'inf', 'iso', 'o2', 'fall', 'restraints', 'npo'];
+  var FLAGS = ['dnr', 'vaso', 'inf', 'iso', 'o2', 'fall', 'restraints', 'npo', 'out'];
+  var OUT = ['xray', 'ct', 'mri', 'echo', 'us', 'or', 'cath', 'endo', 'ir', 'dialysis', 'other'];
   var HIDDEN_LOCK_MS = 30000;
   var PBKDF2_ITER = 150000;
 
@@ -69,7 +70,10 @@
       staffEmpty: 'Add your nurses once — the list stays saved on this iPad.', assignHint: 'Pick a nurse, then tap their beds. Tap again to remove.',
       pickFirst: 'Pick a nurse first', unassign: 'No nurse', editList: 'Edit list', done: 'Done', bedsN: '{n} beds',
       clearAssign: 'Clear all assignments', clearAssignQ: 'Remove the nurse from every bed?', clearBtn: 'Clear', keep: 'Keep',
-      keepAssignQ: 'Clear nurse assignments too?', keepAssignMsg: 'Choose Keep if the same nurses continue.', assignCleared: 'Assignments cleared'
+      keepAssignQ: 'Clear nurse assignments too?', keepAssignMsg: 'Choose Keep if the same nurses continue.', assignCleared: 'Assignments cleared',
+      offUnit: 'Off unit', offUnitNow: 'Patient off unit now', returned: 'Back on unit', since: 'since', outWhere: 'Where?',
+      out_xray: 'X-ray', out_ct: 'CT', out_mri: 'MRI', out_echo: 'Echo', out_us: 'Ultrasound', out_or: 'OR', out_cath: 'Cath lab',
+      out_endo: 'Endoscopy', out_ir: 'IR', out_dialysis: 'Dialysis', out_other: 'Other', updateReady: 'Update ready — tap'
     },
     ar: {
       appName: 'لوحة HDU', home: 'الأسرة', rounds: 'الراوند', handover: 'التسليم', settings: 'الإعدادات', lock: 'قفل',
@@ -110,7 +114,10 @@
       staffEmpty: 'أضف أسماء الممرضين مرة وحدة — القائمة تبقى محفوظة في هذا الآيباد.', assignHint: 'اختر الممرض، بعدين اضغط على أسرّته. اضغط مرة ثانية للإلغاء.',
       pickFirst: 'اختر ممرض أول', unassign: 'بدون ممرض', editList: 'تعديل القائمة', done: 'تم', bedsN: '{n} أسرّة',
       clearAssign: 'مسح كل التوزيع', clearAssignQ: 'تمسح الممرض من كل الأسرّة؟', clearBtn: 'امسح', keep: 'خلّه',
-      keepAssignQ: 'تمسح توزيع الممرضين بعد؟', keepAssignMsg: 'اختر «خلّه» إذا نفس الممرضين مكملين.', assignCleared: 'انمسح التوزيع'
+      keepAssignQ: 'تمسح توزيع الممرضين بعد؟', keepAssignMsg: 'اختر «خلّه» إذا نفس الممرضين مكملين.', assignCleared: 'انمسح التوزيع',
+      offUnit: 'خارج القسم', offUnitNow: 'المريض طالع من القسم الحين', returned: 'رجع للقسم', since: 'من', outWhere: 'وين؟',
+      out_xray: 'أشعة X', out_ct: 'CT', out_mri: 'رنين MRI', out_echo: 'إيكو', out_us: 'سونار', out_or: 'العمليات', out_cath: 'القسطرة',
+      out_endo: 'المناظير', out_ir: 'أشعة تداخلية', out_dialysis: 'الغسيل', out_other: 'أخرى', updateReady: 'تحديث جاهز — اضغط'
     }
   };
 
@@ -123,7 +130,7 @@
     locked: true,
     lockMode: 'enter', pinBuf: '', pinFirst: '', pinMsg: '',
     roundBed: null, skipEmpty: true,
-    lastRenderKey: '', lastActivity: Date.now(), hiddenAt: 0, persisted: null
+    lastRenderKey: '', lastActivity: Date.now(), hiddenAt: 0, persisted: null, updateReady: false, swReg: null
   };
 
   // ---------- Helpers ----------
@@ -148,7 +155,7 @@
     LINES.forEach(function (l) { lines[l] = { on: false, detail: '' }; });
     return {
       id: id, status: 'empty', nurse: '', diagnosis: '', dnr: false, iso: [], o2: { type: '', detail: '' },
-      lines: lines, fall: false, restraints: false, npo: false, pi: { stage: '', site: '' },
+      lines: lines, fall: false, restraints: false, npo: false, pi: { stage: '', site: '' }, out: { to: '', since: '', detail: '' },
       infusions: [], tasks: [], round: {}, handover: '', updatedAt: 0
     };
   }
@@ -172,7 +179,7 @@
   function flagsOf(b) {
     return {
       dnr: !!b.dnr, vaso: hasVaso(b), inf: b.infusions.length > 0, iso: b.iso.length > 0, o2: !!b.o2.type,
-      fall: !!b.fall, restraints: !!b.restraints, npo: !!b.npo
+      fall: !!b.fall, restraints: !!b.restraints, npo: !!b.npo, out: !!(b.out && b.out.to)
     };
   }
   function hasAnyData(b) {
@@ -189,6 +196,13 @@
     return path.split('.').reduce(function (o, k) { return o === undefined || o === null ? undefined : o[k]; }, obj);
   }
   function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function hhmm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function outName(b) { return b.out.to === 'other' ? (b.out.detail || t('out_other')) : t('out_' + b.out.to); }
+  function outAgo(b) {
+    var s = timeMin(b.out.since); if (s === null) return '';
+    var m = (nowMin() - s + 1440) % 1440;
+    return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+  }
   function timeMin(s) { var m = /^(\d{1,2}):(\d{2})/.exec(s || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   // A task is overdue if its time is within the past 12 hours (handles shifts across midnight).
   function isOverdue(task) {
@@ -432,19 +446,21 @@
       tab('handover', '#/handover', t('handover'), '⇄') + tab('settings', '#/settings', t('settings'), '⚙') +
       '</nav>' +
       '<div class="top-actions">' +
+      (S.updateReady ? '<button class="btn btn-small btn-update" data-act="reloadApp">⟳ ' + esc(t('updateReady')) + '</button>' : '') +
       '<button class="btn btn-small" data-act="lang">' + (S.settings.lang === 'ar' ? 'EN' : 'ع') + '</button>' +
       '<button class="btn btn-small btn-lock" data-act="lock">🔒 ' + esc(t('lock')) + '</button>' +
       '</div></header>';
   }
 
   function counts() {
-    var c = { occ: 0, red: 0, yellow: 0, green: 0, empty: 0, dnr: 0, vaso: 0 };
+    var c = { occ: 0, red: 0, yellow: 0, green: 0, empty: 0, dnr: 0, vaso: 0, out: 0 };
     BEDS.forEach(function (id) {
       var b = S.beds[id];
       c[b.status]++;
       if (occupied(b)) c.occ++;
       if (b.dnr) c.dnr++;
       if (hasVaso(b)) c.vaso++;
+      if (b.out.to) c.out++;
     });
     return c;
   }
@@ -457,11 +473,12 @@
     o2: function () { return '<span class="chip c-o2">O₂</span>'; },
     fall: function () { return '<span class="chip c-fall">⬇ FALL</span>'; },
     restraints: function () { return '<span class="chip c-rst">⛓ RST</span>'; },
-    npo: function () { return '<span class="chip c-npo">🚫 NPO</span>'; }
+    npo: function () { return '<span class="chip c-npo">🚫 NPO</span>'; },
+    out: function (b) { return '<span class="chip c-out">🚶 ' + esc(outName(b)) + (b.out.since ? ' · ' + esc(outAgo(b)) : '') + '</span>'; }
   };
   function flagLabel(k) {
     return { dnr: 'DNR', vaso: '⚠️ ' + t('vasoBeds'), inf: '💉 ' + t('infusions'), iso: '🦠 ' + t('isolation'), o2: 'O₂',
-      fall: '⬇ ' + t('fall'), restraints: '⛓ ' + t('restraints'), npo: '🚫 NPO' }[k];
+      fall: '⬇ ' + t('fall'), restraints: '⛓ ' + t('restraints'), npo: '🚫 NPO', out: '🚶 ' + t('offUnit') }[k];
   }
   function chips(b) {
     var f = flagsOf(b);
@@ -491,6 +508,7 @@
       tile('color', 'empty', c.empty, t('empty'), 't-empty') +
       tile('flag', 'dnr', c.dnr, 'DNR', 't-dnr') +
       tile('flag', 'vaso', c.vaso, '⚠️ ' + t('vasoBeds'), 't-vaso') +
+      tile('flag', 'out', c.out, '🚶 ' + t('offUnit'), 't-out') +
       '</section>';
     var fbar = '<section class="filterbar"><span class="fb-label">' + esc(t('filterBy')) + ':</span>' +
       FLAGS.map(function (k) {
@@ -553,7 +571,7 @@
     } else if (b.nurse) {
       inner += '<div class="nurse">👤 ' + esc(b.nurse) + '</div>';
     }
-    return '<div class="card s-' + b.status + dim + '" role="button" tabindex="0" data-act="open" data-bed="' + esc(b.id) + '">' + inner + '</div>';
+    return '<div class="card s-' + b.status + (b.out.to ? ' is-out' : '') + dim + '" role="button" tabindex="0" data-act="open" data-bed="' + esc(b.id) + '">' + inner + '</div>';
   }
 
   // ----- Bed page -----
@@ -583,6 +601,19 @@
       STATUSES.map(function (s) {
         return '<button class="stb stb-' + s + (b.status === s ? ' sel' : '') + '" data-act="status" data-v="' + s + '">' + esc(t(s)) + '</button>';
       }).join('') + '</div></section>';
+
+    // Off unit (imaging, OR, etc.)
+    if (occupied(b)) {
+      var o = b.out;
+      h += '<section class="panel out-panel' + (o.to ? ' is-out' : '') + '"><h2>🚶 ' + esc(o.to ? t('offUnitNow') : t('offUnit')) +
+        (o.to && o.since ? ' <span class="muted small">' + esc(t('since')) + ' <bdi dir="ltr">' + esc(o.since) + '</bdi> (' + esc(outAgo(b)) + ')</span>' : '') + '</h2>' +
+        '<div class="seg">' + OUT.map(function (k) {
+          return '<button class="segb' + (o.to === k ? ' sel' : '') + '" data-act="outSet" data-v="' + k + '">' + esc(t('out_' + k)) + '</button>';
+        }).join('') + '</div>' +
+        (o.to === 'other' ? '<label class="fld out-detail"><input type="text" dir="auto" data-f="out.detail" value="' + esc(o.detail) + '" placeholder="' + esc(t('outWhere')) + '" maxlength="30" autocomplete="off"></label>' : '') +
+        (o.to ? '<button class="btn btn-primary out-back" data-act="outBack">✓ ' + esc(t('returned')) + '</button>' : '') +
+        '</section>';
+    }
 
     // Basics
     h += '<section class="panel two"><label class="fld"><span>' + esc(t('nurse')) + '</span>' +
@@ -752,6 +783,7 @@
     if (b.dnr) flags.push('<b class="txt-dnr">DNR</b>');
     if (b.iso.length) flags.push('🦠 ' + esc(t('isoShort')) + ': ' + b.iso.map(function (x) { return esc(t(x)); }).join(' + '));
     if (b.o2.type) flags.push('O₂: ' + esc(t('o2_' + b.o2.type)) + (b.o2.detail ? ' <bdi dir="ltr">(' + esc(b.o2.detail) + ')</bdi>' : ''));
+    if (b.out.to) flags.push('<b class="txt-out">🚶 ' + esc(t('offUnit')) + ': <bdi>' + esc(outName(b)) + '</bdi>' + (b.out.since ? ' ' + esc(t('since')) + ' <bdi dir="ltr">' + esc(b.out.since) + '</bdi>' : '') + '</b>');
     if (b.fall) flags.push('⬇ ' + esc(t('fall')));
     if (b.restraints) flags.push('⛓ ' + esc(t('restraints')));
     if (b.npo) flags.push('🚫 NPO');
@@ -796,7 +828,7 @@
       '<section class="panel"><h2>' + esc(t('privacy')) + '</h2><p>🔒 ' + esc(t('privacyNote')) + '</p><p class="muted">' + esc(t('about')) + '</p>' +
       (persistTxt ? '<p class="small">' + esc(t('storage')) + ': ' + esc(persistTxt) + '</p>' : '') + '</section>' +
       '<section class="panel danger-zone"><button class="btn btn-danger" data-act="eraseAll">⚠️ ' + esc(t('eraseAll')) + '</button></section>' +
-      '<p class="muted small center">HDU Board v1.1 · offline · no server</p>';
+      '<p class="muted small center">HDU Board v1.2 · offline · no server</p>';
   }
 
   // ---------- Actions ----------
@@ -912,6 +944,19 @@
     taskDel: function (el) { var b = curBed(); b.tasks = b.tasks.filter(function (x) { return x.id !== el.dataset.id; }); touch(b.id); render(); },
     clearBed: function (el) { clearBed(el.dataset.bed); },
     newShift: newShift,
+    outSet: function (el) {
+      var b = curBed(); if (!b) return;
+      if (b.out.to === el.dataset.v) return;
+      b.out = { to: el.dataset.v, since: b.out.to ? b.out.since : hhmm(), detail: el.dataset.v === 'other' ? b.out.detail : '' };
+      touch(b.id); render();
+      if (el.dataset.v === 'other') { var d = $('[data-f="out.detail"]'); if (d) d.focus(); }
+    },
+    outBack: function () {
+      var b = curBed(); if (!b) return;
+      b.out = { to: '', since: '', detail: '' };
+      touch(b.id); render(); toast('✓ ' + t('returned') + ' — ' + b.id);
+    },
+    reloadApp: function () { flush().then(function () { location.reload(); }, function () { location.reload(); }); },
     staffAdd: function () {
       var inp = $('#staffName'), n = (inp && inp.value || '').trim().replace(/\s+/g, ' ');
       if (!n) { if (inp) inp.focus(); return; }
@@ -1058,7 +1103,16 @@
       $('#app').innerHTML = '<div class="lock"><h1>HDU Board</h1><p>Storage error: ' + esc(e && e.message || e) + '</p></div>';
     });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) { S.swReg = reg; }).catch(function () {});
+      // A new version took over: offer a one-tap reload instead of needing to close the app twice.
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) { hadController = true; return; }
+        S.updateReady = true; if (!S.locked) render();
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && S.swReg && navigator.onLine) S.swReg.update().catch(function () {});
+      });
     }
   }
   boot();
