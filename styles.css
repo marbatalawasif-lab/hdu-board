@@ -317,3 +317,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
 .out-back { margin-top: 12px; min-height: 52px; font-size: 17px; }
 .txt-out { color: #6b21a8; }
 .btn-update { background: #fde68a; border-color: #f59e0b; color: #78350f; font-weight: 800; }
+
+/* ----- Pending tests ----- */
+.c-pend { background: #fff7ed; color: #9a3412; border-color: #fdba74; }
+.c-tdone { background: #ecfdf5; color: #166534; border-color: #86efac; }
+.pendb { min-width: 90px; }
+.pendb.tpend { background: #f97316; border-color: #f97316; color: #fff; }
+.pendb.tdone { background: #16a34a; border-color: #16a34a; color: #fff; }
+.pend-panel h2 .small { font-weight: 500; }

@@ -24,7 +24,8 @@
   var PI_STAGES = ['1', '2', '3', '4', 'U', 'DTI'];
   var TASK_CATS = ['med', 'lab', 'img', 'consult', 'other'];
   var ROUND_ITEMS = ['seen', 'vitals', 'pumps', 'lines', 'skin', 'safety', 'fluids', 'pain'];
-  var FLAGS = ['dnr', 'vaso', 'inf', 'iso', 'o2', 'fall', 'restraints', 'npo', 'out'];
+  var FLAGS = ['dnr', 'vaso', 'inf', 'iso', 'o2', 'fall', 'restraints', 'npo', 'out', 'pend'];
+  var PEND = ['X-ray', 'CT', 'MRI', 'Echo', 'US', 'Doppler', 'ECG'];
   var OUT = ['xray', 'ct', 'mri', 'echo', 'us', 'or', 'cath', 'endo', 'ir', 'dialysis', 'other'];
   var HIDDEN_LOCK_MS = 30000;
   var PBKDF2_ITER = 150000;
@@ -73,7 +74,8 @@
       keepAssignQ: 'Clear nurse assignments too?', keepAssignMsg: 'Choose Keep if the same nurses continue.', assignCleared: 'Assignments cleared',
       offUnit: 'Off unit', offUnitNow: 'Patient off unit now', returned: 'Back on unit', since: 'since', outWhere: 'Where?',
       out_xray: 'X-ray', out_ct: 'CT', out_mri: 'MRI', out_echo: 'Echo', out_us: 'Ultrasound', out_or: 'OR', out_cath: 'Cath lab',
-      out_endo: 'Endoscopy', out_ir: 'IR', out_dialysis: 'Dialysis', out_other: 'Other', updateReady: 'Update ready — tap'
+      out_endo: 'Endoscopy', out_ir: 'IR', out_dialysis: 'Dialysis', out_other: 'Other', updateReady: 'Update ready — tap',
+      pendInv: 'Pending tests', pendHint: 'Tap = pending. Tap again when it\'s done.', pendDone: 'done'
     },
     ar: {
       appName: 'لوحة HDU', home: 'الأسرة', rounds: 'الراوند', handover: 'التسليم', settings: 'الإعدادات', lock: 'قفل',
@@ -117,7 +119,8 @@
       keepAssignQ: 'تمسح توزيع الممرضين بعد؟', keepAssignMsg: 'اختر «خلّه» إذا نفس الممرضين مكملين.', assignCleared: 'انمسح التوزيع',
       offUnit: 'خارج القسم', offUnitNow: 'المريض طالع من القسم الحين', returned: 'رجع للقسم', since: 'من', outWhere: 'وين؟',
       out_xray: 'أشعة X', out_ct: 'CT', out_mri: 'رنين MRI', out_echo: 'إيكو', out_us: 'سونار', out_or: 'العمليات', out_cath: 'القسطرة',
-      out_endo: 'المناظير', out_ir: 'أشعة تداخلية', out_dialysis: 'الغسيل', out_other: 'أخرى', updateReady: 'تحديث جاهز — اضغط'
+      out_endo: 'المناظير', out_ir: 'أشعة تداخلية', out_dialysis: 'الغسيل', out_other: 'أخرى', updateReady: 'تحديث جاهز — اضغط',
+      pendInv: 'فحوصات معلقة', pendHint: 'اضغط = معلّق. اضغط مرة ثانية لما يخلص.', pendDone: 'خلص'
     }
   };
 
@@ -179,7 +182,7 @@
   function flagsOf(b) {
     return {
       dnr: !!b.dnr, vaso: hasVaso(b), inf: b.infusions.length > 0, iso: b.iso.length > 0, o2: !!b.o2.type,
-      fall: !!b.fall, restraints: !!b.restraints, npo: !!b.npo, out: !!(b.out && b.out.to)
+      fall: !!b.fall, restraints: !!b.restraints, npo: !!b.npo, out: !!(b.out && b.out.to), pend: pendingTests(b).length > 0
     };
   }
   function hasAnyData(b) {
@@ -196,6 +199,11 @@
     return path.split('.').reduce(function (o, k) { return o === undefined || o === null ? undefined : o[k]; }, obj);
   }
   function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function testTask(b, name) {
+    return b.tasks.filter(function (x) { return (x.text || '').toLowerCase() === name.toLowerCase() && PEND.indexOf(x.text) >= 0; })[0];
+  }
+  function pendingTests(b) { return PEND.filter(function (n) { var x = testTask(b, n); return x && !x.done; }); }
+  function doneTests(b) { return PEND.filter(function (n) { var x = testTask(b, n); return x && x.done; }); }
   function hhmm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function outName(b) { return b.out.to === 'other' ? (b.out.detail || t('out_other')) : t('out_' + b.out.to); }
   function outAgo(b) {
@@ -474,15 +482,18 @@
     fall: function () { return '<span class="chip c-fall">⬇ FALL</span>'; },
     restraints: function () { return '<span class="chip c-rst">⛓ RST</span>'; },
     npo: function () { return '<span class="chip c-npo">🚫 NPO</span>'; },
+    pend: function (b) { return '<span class="chip c-pend">⏳ ' + esc(pendingTests(b).join(', ')) + '</span>'; },
     out: function (b) { return '<span class="chip c-out">🚶 ' + esc(outName(b)) + (b.out.since ? ' · ' + esc(outAgo(b)) : '') + '</span>'; }
   };
   function flagLabel(k) {
     return { dnr: 'DNR', vaso: '⚠️ ' + t('vasoBeds'), inf: '💉 ' + t('infusions'), iso: '🦠 ' + t('isolation'), o2: 'O₂',
-      fall: '⬇ ' + t('fall'), restraints: '⛓ ' + t('restraints'), npo: '🚫 NPO', out: '🚶 ' + t('offUnit') }[k];
+      fall: '⬇ ' + t('fall'), restraints: '⛓ ' + t('restraints'), npo: '🚫 NPO', out: '🚶 ' + t('offUnit'), pend: '⏳ ' + t('pendInv') }[k];
   }
   function chips(b) {
     var f = flagsOf(b);
-    return FLAGS.filter(function (k) { return f[k]; }).map(function (k) { return FLAG_CHIP[k](b); }).join('');
+    var d = doneTests(b);
+    return FLAGS.filter(function (k) { return f[k]; }).map(function (k) { return FLAG_CHIP[k](b); }).join('') +
+      (d.length ? '<span class="chip c-tdone">✓ ' + esc(d.join(', ')) + '</span>' : '');
   }
   function matchesFilter(b) {
     var f = S.filter;
@@ -613,6 +624,16 @@
         (o.to === 'other' ? '<label class="fld out-detail"><input type="text" dir="auto" data-f="out.detail" value="' + esc(o.detail) + '" placeholder="' + esc(t('outWhere')) + '" maxlength="30" autocomplete="off"></label>' : '') +
         (o.to ? '<button class="btn btn-primary out-back" data-act="outBack">✓ ' + esc(t('returned')) + '</button>' : '') +
         '</section>';
+    }
+
+    // Pending tests: tap = pending, tap = done, tap = clear
+    if (occupied(b)) {
+      h += '<section class="panel pend-panel"><h2>⏳ ' + esc(t('pendInv')) + ' <span class="muted small">' + esc(t('pendHint')) + '</span></h2><div class="seg">' +
+        PEND.map(function (n) {
+          var x = testTask(b, n), st = !x ? '' : x.done ? ' tdone' : ' tpend';
+          return '<button class="segb pendb' + st + '" data-act="pendTap" data-v="' + esc(n) + '" dir="ltr">' +
+            (!x ? '' : x.done ? '✓ ' : '⏳ ') + esc(n) + '</button>';
+        }).join('') + '</div></section>';
     }
 
     // Basics
@@ -828,7 +849,7 @@
       '<section class="panel"><h2>' + esc(t('privacy')) + '</h2><p>🔒 ' + esc(t('privacyNote')) + '</p><p class="muted">' + esc(t('about')) + '</p>' +
       (persistTxt ? '<p class="small">' + esc(t('storage')) + ': ' + esc(persistTxt) + '</p>' : '') + '</section>' +
       '<section class="panel danger-zone"><button class="btn btn-danger" data-act="eraseAll">⚠️ ' + esc(t('eraseAll')) + '</button></section>' +
-      '<p class="muted small center">HDU Board v1.2 · offline · no server</p>';
+      '<p class="muted small center">HDU Board v1.3 · offline · no server</p>';
   }
 
   // ---------- Actions ----------
@@ -950,6 +971,14 @@
       b.out = { to: el.dataset.v, since: b.out.to ? b.out.since : hhmm(), detail: el.dataset.v === 'other' ? b.out.detail : '' };
       touch(b.id); render();
       if (el.dataset.v === 'other') { var d = $('[data-f="out.detail"]'); if (d) d.focus(); }
+    },
+    pendTap: function (el) {
+      var b = curBed(); if (!b) return;
+      var n = el.dataset.v, x = testTask(b, n);
+      if (!x) b.tasks.push({ id: uid(), cat: n === 'ECG' ? 'other' : 'img', text: n, time: '', done: false });
+      else if (!x.done) x.done = true;
+      else b.tasks = b.tasks.filter(function (y) { return y !== x; });
+      touch(b.id); render();
     },
     outBack: function () {
       var b = curBed(); if (!b) return;
