@@ -285,3 +285,22 @@ input:focus, select:focus, textarea:focus { outline: 3px solid rgba(18,122,140,.
 .round-bed.s-red .st { background: var(--red); } .round-bed.s-yellow .st { background: var(--yellow); }
 .round-bed.s-green .st { background: var(--green); } .round-bed.s-empty .st { background: #7b858f; }
 .ho-notes { white-space: pre-wrap; }
+
+/* ----- Nurse assignment ----- */
+.home-foot { gap: 10px; flex-wrap: wrap; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+.assign-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.staff-chips { gap: 8px; }
+.staff-chip { min-height: 48px; font-size: 16px; }
+.staff-chip .cnt { background: rgba(0,0,0,.12); border-radius: 999px; padding: 0 8px; font-size: 13px; }
+.staff-chip.on .cnt { background: rgba(255,255,255,.3); }
+.staff-none.on { background: #64748b; border-color: #64748b; }
+.staff-add { margin-top: 10px; }
+.staff-add input { flex: 1; }
+.assign-hint { text-align: center; font-weight: 600; color: var(--muted, #555); margin: 10px 0; }
+.assign-grid .bed-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.abed { flex: 1 1 110px; min-height: 70px; border-radius: 12px; border: 2px solid #c9d0d7; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 700; font-size: 17px; padding: 6px; }
+.abed.s-red { border-color: #dc2626; } .abed.s-yellow { border-color: #eab308; } .abed.s-green { border-color: #16a34a; } .abed.s-empty { background: #f1f5f9; }
+.abed-n { font-size: 14px; font-weight: 600; color: #334155; unicode-bidi: plaintext; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abed.mine { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.abed.mine .abed-n { color: #fff; }

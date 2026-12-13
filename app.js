@@ -64,7 +64,12 @@
       about: 'All data is stored only on this device (IndexedDB). Nothing is sent over the internet.', storage: 'Storage',
       persistOk: 'Protected from automatic clearing', persistNo: 'Not protected yet — open the app from the Home Screen icon',
       pending: '{n} pending', shiftDone: 'New shift started', cleared: 'Bed cleared', privacy: 'Privacy',
-      dnrYes: 'DNR: YES', flags: 'Flags', notes: 'Notes', diag: 'Dx', isoShort: 'Isolation', nothingSet: 'No details entered'
+      dnrYes: 'DNR: YES', flags: 'Flags', notes: 'Notes', diag: 'Dx', isoShort: 'Isolation', nothingSet: 'No details entered',
+      assign: 'Nurse assignment', staff: 'Nurses', staffAdd: 'Add', staffPh: 'Nurse name',
+      staffEmpty: 'Add your nurses once — the list stays saved on this iPad.', assignHint: 'Pick a nurse, then tap their beds. Tap again to remove.',
+      pickFirst: 'Pick a nurse first', unassign: 'No nurse', editList: 'Edit list', done: 'Done', bedsN: '{n} beds',
+      clearAssign: 'Clear all assignments', clearAssignQ: 'Remove the nurse from every bed?', clearBtn: 'Clear', keep: 'Keep',
+      keepAssignQ: 'Clear nurse assignments too?', keepAssignMsg: 'Choose Keep if the same nurses continue.', assignCleared: 'Assignments cleared'
     },
     ar: {
       appName: 'لوحة HDU', home: 'الأسرة', rounds: 'الراوند', handover: 'التسليم', settings: 'الإعدادات', lock: 'قفل',
@@ -100,13 +105,18 @@
       about: 'كل البيانات محفوظة داخل هذا الجهاز فقط (IndexedDB). ولا شي ينرسل للإنترنت.', storage: 'التخزين',
       persistOk: 'محمي من المسح التلقائي', persistNo: 'غير محمي للحين — افتح التطبيق من أيقونة الشاشة الرئيسية',
       pending: '{n} معلقة', shiftDone: 'بدأ شفت جديد', cleared: 'تم تفريغ السرير', privacy: 'الخصوصية',
-      dnrYes: 'DNR: نعم', flags: 'التنبيهات', notes: 'ملاحظات', diag: 'التشخيص', isoShort: 'عزل', nothingSet: 'ما فيه تفاصيل'
+      dnrYes: 'DNR: نعم', flags: 'التنبيهات', notes: 'ملاحظات', diag: 'التشخيص', isoShort: 'عزل', nothingSet: 'ما فيه تفاصيل',
+      assign: 'توزيع الممرضين', staff: 'الممرضين', staffAdd: 'إضافة', staffPh: 'اسم الممرض',
+      staffEmpty: 'أضف أسماء الممرضين مرة وحدة — القائمة تبقى محفوظة في هذا الآيباد.', assignHint: 'اختر الممرض، بعدين اضغط على أسرّته. اضغط مرة ثانية للإلغاء.',
+      pickFirst: 'اختر ممرض أول', unassign: 'بدون ممرض', editList: 'تعديل القائمة', done: 'تم', bedsN: '{n} أسرّة',
+      clearAssign: 'مسح كل التوزيع', clearAssignQ: 'تمسح الممرض من كل الأسرّة؟', clearBtn: 'امسح', keep: 'خلّه',
+      keepAssignQ: 'تمسح توزيع الممرضين بعد؟', keepAssignMsg: 'اختر «خلّه» إذا نفس الممرضين مكملين.', assignCleared: 'انمسح التوزيع'
     }
   };
 
   // ---------- State ----------
   var S = {
-    settings: { lang: 'ar', pinHash: null, salt: null, customInfusions: [], autoLockMin: 5, failCount: 0, waitUntil: 0 },
+    settings: { lang: 'ar', pinHash: null, salt: null, customInfusions: [], staff: [], autoLockMin: 5, failCount: 0, waitUntil: 0 },
     beds: {},
     route: { view: 'home' },
     filter: { kind: null, v: null },
@@ -167,7 +177,7 @@
   }
   function hasAnyData(b) {
     var e = emptyBed(b.id), x = clone(b);
-    delete x.updatedAt; delete e.updatedAt; delete x.round; delete e.round;
+    delete x.updatedAt; delete e.updatedAt; delete x.round; delete e.round; delete x.nurse; delete e.nurse;
     return JSON.stringify(x) !== JSON.stringify(e);
   }
   function setPath(obj, path, val) {
@@ -336,7 +346,7 @@
         '<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true">' +
         '<h3>' + opts.title + '</h3>' + (opts.msg ? '<p>' + esc(opts.msg) + '</p>' : '') +
         '<div class="modal-btns">' +
-        (opts.noCancel ? '' : '<button class="btn" data-m="0">' + esc(t('cancel')) + '</button>') +
+        (opts.noCancel ? '' : '<button class="btn" data-m="0">' + esc(opts.cancel || t('cancel')) + '</button>') +
         '<button class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + '" data-m="1">' + esc(opts.ok || t('ok')) + '</button>' +
         '</div></div></div>';
     });
@@ -358,7 +368,7 @@
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/'), v = parts[0], arg = decodeURIComponent(parts[1] || '');
     if (v === 'bed' && BEDS.indexOf(arg) >= 0) return { view: 'bed', bed: arg };
-    if (['rounds', 'handover', 'settings'].indexOf(v) >= 0) return { view: v };
+    if (['rounds', 'handover', 'settings', 'assign'].indexOf(v) >= 0) return { view: v };
     return { view: 'home' };
   }
   function go(hash) { if (location.hash === hash) { S.route = parseRoute(); render(); } else location.hash = hash; }
@@ -377,6 +387,7 @@
       case 'rounds': body = viewRounds(); break;
       case 'handover': body = viewHandover(); break;
       case 'settings': body = viewSettings(); break;
+      case 'assign': body = viewAssign(); break;
       default: body = viewHome();
     }
     $('#app').innerHTML = header() + '<main class="main view-' + S.route.view + '">' + body + '</main>';
@@ -411,7 +422,7 @@
   function header() {
     var v = S.route.view;
     var tab = function (view, hash, label, icon) {
-      var active = v === view || (view === 'home' && v === 'bed');
+      var active = v === view || (view === 'home' && (v === 'bed' || v === 'assign'));
       return '<a class="tab' + (active ? ' active' : '') + '" href="' + hash + '"><span class="tab-ic">' + icon + '</span>' + esc(label) + '</a>';
     };
     return '<header class="top">' +
@@ -491,7 +502,43 @@
       return '<div class="bed-row">' + g.map(function (id) { return card(S.beds[id]); }).join('') + '</div>';
     }).join('');
     return summary + fbar + '<section class="grid">' + grid + '</section>' +
-      '<div class="home-foot"><button class="btn" data-act="newShift">🔄 ' + esc(t('newShift')) + '</button></div>';
+      '<div class="home-foot"><a class="btn" href="#/assign">👤 ' + esc(t('assign')) + '</a>' +
+      '<button class="btn" data-act="newShift">🔄 ' + esc(t('newShift')) + '</button></div>';
+  }
+
+  // ----- Nurse assignment -----
+  function staffList() { return S.settings.staff || []; }
+  function viewAssign() {
+    var staff = staffList(), sel = S.assignNurse;
+    if (sel && sel !== '\u0000' && staff.indexOf(sel) < 0) sel = S.assignNurse = null;
+    var countFor = function (n) { return BEDS.filter(function (id) { return S.beds[id].nurse === n; }).length; };
+    var chipsH = staff.map(function (n) {
+      var c = countFor(n);
+      if (S.staffEdit) return '<span class="ichip on staff-chip"><bdi>' + esc(n) + '</bdi> <button class="x" data-act="staffDel" data-v="' + esc(n) + '" aria-label="' + esc(t('remove')) + '">✕</button></span>';
+      return '<button class="ichip staff-chip' + (sel === n ? ' on' : '') + '" data-act="staffPick" data-v="' + esc(n) + '"><bdi>' + esc(n) + '</bdi>' +
+        (c ? ' <span class="cnt">' + c + '</span>' : '') + '</button>';
+    }).join('');
+    if (!S.staffEdit && staff.length) chipsH += '<button class="ichip staff-chip staff-none' + (sel === '\u0000' ? ' on' : '') + '" data-act="staffPick" data-v="">✕ ' + esc(t('unassign')) + '</button>';
+    var h = '<section class="panel"><div class="assign-head"><h2>👤 ' + esc(t('staff')) + '</h2>' +
+      (staff.length ? '<button class="btn btn-small" data-act="staffEdit">' + esc(S.staffEdit ? t('done') : t('editList')) + '</button>' : '') + '</div>' +
+      (staff.length ? '<div class="inf-chips staff-chips">' + chipsH + '</div>' : '<p class="muted">' + esc(t('staffEmpty')) + '</p>') +
+      '<div class="task-add staff-add"><input id="staffName" type="text" dir="auto" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + esc(t('staffPh')) + '">' +
+        '<button class="btn btn-primary" data-act="staffAdd">+ ' + esc(t('staffAdd')) + '</button></div>' +
+      '</section>';
+    if (staff.length && !S.staffEdit) {
+      h += '<p class="assign-hint">' + esc(t('assignHint')) + '</p><section class="assign-grid">' + BED_GROUPS.map(function (g) {
+        return '<div class="bed-row">' + g.map(function (id) {
+          var b = S.beds[id], mine = sel && sel !== '\u0000' && b.nurse === sel;
+          return '<button class="abed s-' + b.status + (mine ? ' mine' : '') + '" data-act="assignBed" data-bed="' + esc(id) + '">' + bid(id) +
+            '<span class="abed-n">' + (b.nurse ? '<bdi>' + esc(b.nurse) + '</bdi>' : '—') + '</span></button>';
+        }).join('') + '</div>';
+      }).join('') + '</section>' +
+        '<div class="home-foot"><button class="btn" data-act="clearAssign">' + esc(t('clearAssign')) + '</button></div>';
+    }
+    return h;
+  }
+  function clearAssignments() {
+    BEDS.forEach(function (id) { if (S.beds[id].nurse) { S.beds[id].nurse = ''; touch(id); } });
   }
   function card(b) {
     var pend = b.tasks.filter(function (x) { return !x.done; });
@@ -503,6 +550,8 @@
         (b.nurse ? '<div class="nurse">👤 ' + esc(b.nurse) + '</div>' : '') +
         '<div class="chips">' + chips(b) + '</div>' +
         (pend.length ? '<div class="tmini' + (od ? ' od' : '') + '">⏱ ' + esc(t('pending', { n: pend.length })) + (od ? ' · ' + od + ' ' + esc(t('overdue')) : '') + '</div>' : '');
+    } else if (b.nurse) {
+      inner += '<div class="nurse">👤 ' + esc(b.nurse) + '</div>';
     }
     return '<div class="card s-' + b.status + dim + '" role="button" tabindex="0" data-act="open" data-bed="' + esc(b.id) + '">' + inner + '</div>';
   }
@@ -537,7 +586,8 @@
 
     // Basics
     h += '<section class="panel two"><label class="fld"><span>' + esc(t('nurse')) + '</span>' +
-      '<input type="text" dir="auto" data-f="nurse" value="' + esc(b.nurse) + '" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40"></label>' +
+      '<input type="text" dir="auto" data-f="nurse" list="staffDl" value="' + esc(b.nurse) + '" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40">' +
+      '<datalist id="staffDl">' + staffList().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></label>' +
       '<label class="fld"><span>' + esc(t('diagnosis')) + '</span>' +
       '<input type="text" dir="auto" data-f="diagnosis" value="' + esc(b.diagnosis) + '" autocomplete="off" maxlength="80"></label></section>';
 
@@ -746,7 +796,7 @@
       '<section class="panel"><h2>' + esc(t('privacy')) + '</h2><p>🔒 ' + esc(t('privacyNote')) + '</p><p class="muted">' + esc(t('about')) + '</p>' +
       (persistTxt ? '<p class="small">' + esc(t('storage')) + ': ' + esc(persistTxt) + '</p>' : '') + '</section>' +
       '<section class="panel danger-zone"><button class="btn btn-danger" data-act="eraseAll">⚠️ ' + esc(t('eraseAll')) + '</button></section>' +
-      '<p class="muted small center">HDU Board v1.0 · offline · no server</p>';
+      '<p class="muted small center">HDU Board v1.1 · offline · no server</p>';
   }
 
   // ---------- Actions ----------
@@ -755,7 +805,9 @@
   function clearBed(id) {
     return modal({ title: esc(t('clearBedQ', { bed: '§' })).replace('§', bid(id)), msg: t('clearBedMsg'), ok: t('clearConfirm'), danger: true }).then(function (ok) {
       if (!ok) return false;
+      var nurse = S.beds[id].nurse; // shift assignment, not patient data
       S.beds[id] = emptyBed(id);
+      S.beds[id].nurse = nurse;
       touch(id);
       return flush().then(function () { toast(t('cleared') + ' — ' + id); render(); return true; });
     });
@@ -770,7 +822,12 @@
         touch(id);
       });
       S.roundBed = null;
-      flush().then(function () { toast(t('shiftDone')); render(); });
+      var anyNurse = BEDS.some(function (id) { return S.beds[id].nurse; });
+      (anyNurse ? modal({ title: esc(t('keepAssignQ')), msg: t('keepAssignMsg'), ok: t('clearBtn'), cancel: t('keep'), danger: true }) : Promise.resolve(false))
+        .then(function (clear) {
+          if (clear) clearAssignments();
+          return flush();
+        }).then(function () { toast(t('shiftDone')); render(); });
     });
   }
 
@@ -855,6 +912,40 @@
     taskDel: function (el) { var b = curBed(); b.tasks = b.tasks.filter(function (x) { return x.id !== el.dataset.id; }); touch(b.id); render(); },
     clearBed: function (el) { clearBed(el.dataset.bed); },
     newShift: newShift,
+    staffAdd: function () {
+      var inp = $('#staffName'), n = (inp && inp.value || '').trim().replace(/\s+/g, ' ');
+      if (!n) { if (inp) inp.focus(); return; }
+      var staff = staffList();
+      if (!staff.some(function (x) { return x.toLowerCase() === n.toLowerCase(); })) {
+        S.settings.staff = staff.concat([n]); saveSettings();
+      }
+      render();
+      var ni = $('#staffName'); if (ni) ni.focus();
+    },
+    staffDel: function (el) {
+      S.settings.staff = staffList().filter(function (x) { return x !== el.dataset.v; });
+      if (S.assignNurse === el.dataset.v) S.assignNurse = null;
+      saveSettings(); render();
+    },
+    staffEdit: function () { S.staffEdit = !S.staffEdit; render(); },
+    staffPick: function (el) {
+      var v = el.dataset.v || '\u0000';
+      S.assignNurse = S.assignNurse === v ? null : v; render();
+    },
+    assignBed: function (el) {
+      var b = S.beds[el.dataset.bed]; if (!b) return;
+      if (!S.assignNurse) { toast(t('pickFirst')); return; }
+      var n = S.assignNurse === '\u0000' ? '' : S.assignNurse;
+      b.nurse = b.nurse === n ? '' : n;
+      touch(b.id); render();
+    },
+    clearAssign: function () {
+      modal({ title: esc(t('clearAssignQ')), ok: t('clearBtn'), danger: true }).then(function (ok) {
+        if (!ok) return;
+        clearAssignments();
+        flush().then(function () { toast(t('assignCleared')); render(); });
+      });
+    },
     roundGo: function (el) { S.roundBed = el.dataset.bed; render(); },
     roundTick: function (el) { var b = S.beds[S.roundBed]; b.round[el.dataset.k] = !b.round[el.dataset.k]; touch(b.id); render(); },
     roundNext: function () {
@@ -877,7 +968,7 @@
   function eraseAll() {
     DB.clearAll().then(function () {
       var lang = S.settings.lang;
-      S.settings = { lang: lang, pinHash: null, salt: null, customInfusions: [], autoLockMin: 5, failCount: 0, waitUntil: 0 };
+      S.settings = { lang: lang, pinHash: null, salt: null, customInfusions: [], staff: [], autoLockMin: 5, failCount: 0, waitUntil: 0 };
       BEDS.forEach(function (id) { S.beds[id] = emptyBed(id); });
       saveSettings();
       S.locked = true; S.lockMode = 'set1'; S.pinBuf = ''; S.pinMsg = '';
@@ -913,6 +1004,7 @@
     if (e.key === 'Enter') {
       if (e.target.id === 'tText') { e.preventDefault(); ACTIONS.taskAdd(); }
       if (e.target.id === 'otherInf') { e.preventDefault(); ACTIONS.infOther(); }
+      if (e.target.id === 'staffName') { e.preventDefault(); ACTIONS.staffAdd(); }
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) { e.preventDefault(); ACTIONS.open(e.target); }
   });
