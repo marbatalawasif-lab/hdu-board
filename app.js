@@ -75,7 +75,15 @@
       offUnit: 'Off unit', offUnitNow: 'Patient off unit now', returned: 'Back on unit', since: 'since', outWhere: 'Where?',
       out_xray: 'X-ray', out_ct: 'CT', out_mri: 'MRI', out_echo: 'Echo', out_us: 'Ultrasound', out_or: 'OR', out_cath: 'Cath lab',
       out_endo: 'Endoscopy', out_ir: 'IR', out_dialysis: 'Dialysis', out_other: 'Other', updateReady: 'Update ready — tap',
-      pendInv: 'Pending tests', pendHint: 'Tap = pending. Tap again when it\'s done.', pendDone: 'done'
+      pendInv: 'Pending tests', pendHint: 'Tap = pending. Tap again when it\'s done.', pendDone: 'done',
+      importTitle: 'Import beds', importHint: 'Open a prepared bed-data file, or paste its text. Patient names are never imported.',
+      importFile: 'Choose file', importPaste: 'Import pasted text', importPh: '…or paste the data here',
+      importQ: 'Import {n} beds?', importMsg: 'Current data on these beds will be replaced. Review every bed after importing.',
+      importOk: 'Import', importDone: '{n} beds imported — review each one', importBad: 'This file is not valid bed data',
+      autoTitle: 'Auto assignment', onDutyHint: 'Tap the nurses on this shift:', suggest: 'Suggest assignment', applyAssign: 'Apply assignment',
+      loadRule: 'Load: Heavy 3 · Stable 2 · Shift out 1 · +1 on vasopressor. Pregnant staff get no isolation patients. Nearby beds are kept together where possible.',
+      pregnant: 'Pregnant', noDuty: 'Choose at least one nurse on duty', unassignedWarn: 'Not assigned (no eligible nurse): {beds}',
+      loadLbl: 'load', applied: 'Assignment applied', applyQ: 'Apply this assignment?', applyMsg: 'It replaces the nurse on every occupied bed. You can still change any bed by hand.'
     },
     ar: {
       appName: 'لوحة HDU', home: 'الأسرة', rounds: 'الراوند', handover: 'التسليم', settings: 'الإعدادات', lock: 'قفل',
@@ -120,7 +128,15 @@
       offUnit: 'خارج القسم', offUnitNow: 'المريض طالع من القسم الحين', returned: 'رجع للقسم', since: 'من', outWhere: 'وين؟',
       out_xray: 'أشعة X', out_ct: 'CT', out_mri: 'رنين MRI', out_echo: 'إيكو', out_us: 'سونار', out_or: 'العمليات', out_cath: 'القسطرة',
       out_endo: 'المناظير', out_ir: 'أشعة تداخلية', out_dialysis: 'الغسيل', out_other: 'أخرى', updateReady: 'تحديث جاهز — اضغط',
-      pendInv: 'فحوصات معلقة', pendHint: 'اضغط = معلّق. اضغط مرة ثانية لما يخلص.', pendDone: 'خلص'
+      pendInv: 'فحوصات معلقة', pendHint: 'اضغط = معلّق. اضغط مرة ثانية لما يخلص.', pendDone: 'خلص',
+      importTitle: 'استيراد الأسرّة', importHint: 'افتح ملف بيانات الأسرّة الجاهز أو الصق النص. أسماء المرضى ما تنستورد أبداً.',
+      importFile: 'اختيار ملف', importPaste: 'استيراد النص الملصوق', importPh: '…أو الصق البيانات هنا',
+      importQ: 'تستورد {n} سرير؟', importMsg: 'بيانات هذي الأسرّة الحالية بتنستبدل. راجع كل سرير بعد الاستيراد.',
+      importOk: 'استيراد', importDone: 'تم استيراد {n} سرير — راجع كل واحد', importBad: 'الملف هذا مو بيانات أسرّة صحيحة',
+      autoTitle: 'توزيع تلقائي', onDutyHint: 'اختر الممرضين اللي في هذا الشفت:', suggest: 'اقترح التوزيع', applyAssign: 'اعتمد التوزيع',
+      loadRule: 'الحمل: ثقيلة ٣ · مستقر ٢ · خروج ١ · +١ للـ Vasopressor. الممرضة الحامل ما ينعطى لها مريض عزل. الأسرّة القريبة تنعطى لنفس الممرض قدر الإمكان.',
+      pregnant: 'حامل', noDuty: 'اختر ممرض واحد على الأقل', unassignedWarn: 'ما انوزعت (ما فيه ممرض مناسب): {beds}',
+      loadLbl: 'الحمل', applied: 'تم اعتماد التوزيع', applyQ: 'تعتمد هذا التوزيع؟', applyMsg: 'يستبدل الممرض في كل الأسرّة المشغولة. وتقدر تعدّل أي سرير يدوياً بعدها.'
     }
   };
 
@@ -543,8 +559,10 @@
     var countFor = function (n) { return BEDS.filter(function (id) { return S.beds[id].nurse === n; }).length; };
     var chipsH = staff.map(function (n) {
       var c = countFor(n);
-      if (S.staffEdit) return '<span class="ichip on staff-chip"><bdi>' + esc(n) + '</bdi> <button class="x" data-act="staffDel" data-v="' + esc(n) + '" aria-label="' + esc(t('remove')) + '">✕</button></span>';
-      return '<button class="ichip staff-chip' + (sel === n ? ' on' : '') + '" data-act="staffPick" data-v="' + esc(n) + '"><bdi>' + esc(n) + '</bdi>' +
+      if (S.staffEdit) return '<span class="ichip on staff-chip"><bdi>' + esc(n) + '</bdi> ' +
+        '<button class="preg-t' + (isPreg(n) ? ' on' : '') + '" data-act="staffPreg" data-v="' + esc(n) + '">🤰 ' + esc(t('pregnant')) + '</button>' +
+        '<button class="x" data-act="staffDel" data-v="' + esc(n) + '" aria-label="' + esc(t('remove')) + '">✕</button></span>';
+      return '<button class="ichip staff-chip' + (sel === n ? ' on' : '') + '" data-act="staffPick" data-v="' + esc(n) + '"><bdi>' + esc(n) + '</bdi>' + (isPreg(n) ? ' 🤰' : '') +
         (c ? ' <span class="cnt">' + c + '</span>' : '') + '</button>';
     }).join('');
     if (!S.staffEdit && staff.length) chipsH += '<button class="ichip staff-chip staff-none' + (sel === '\u0000' ? ' on' : '') + '" data-act="staffPick" data-v="">✕ ' + esc(t('unassign')) + '</button>';
@@ -554,6 +572,7 @@
       '<div class="task-add staff-add"><input id="staffName" type="text" dir="auto" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + esc(t('staffPh')) + '">' +
         '<button class="btn btn-primary" data-act="staffAdd">+ ' + esc(t('staffAdd')) + '</button></div>' +
       '</section>';
+    if (staff.length && !S.staffEdit) h += viewAuto(staff);
     if (staff.length && !S.staffEdit) {
       h += '<p class="assign-hint">' + esc(t('assignHint')) + '</p><section class="assign-grid">' + BED_GROUPS.map(function (g) {
         return '<div class="bed-row">' + g.map(function (id) {
@@ -565,6 +584,72 @@
         '<div class="home-foot"><button class="btn" data-act="clearAssign">' + esc(t('clearAssign')) + '</button></div>';
     }
     return h;
+  }
+  // ----- Auto assignment: balanced load, pregnancy/isolation rule, keep nearby beds together -----
+  function isPreg(n) { return !!((S.settings.staffInfo || {})[n] || {}).preg; }
+  function onDuty() { var s = staffList(); return (S.settings.onDuty || []).filter(function (n) { return s.indexOf(n) >= 0; }); }
+  function bedLoad(b) { return ({ red: 3, yellow: 2, green: 1 }[b.status] || 0) + (hasVaso(b) ? 1 : 0); }
+  function groupOf(id) { for (var i = 0; i < BED_GROUPS.length; i++) if (BED_GROUPS[i].indexOf(id) >= 0) return i; return -1; }
+  function autoAssign(nurses) {
+    var load = {}, beds = {}, map = {}, unassigned = [];
+    nurses.forEach(function (n) { load[n] = 0; beds[n] = []; });
+    var list = BEDS.filter(function (id) { return occupied(S.beds[id]); }).sort(function (a, c) {
+      var A = S.beds[a], C = S.beds[c];
+      // constrained (isolation) beds first, then heaviest first, then board order
+      return (C.iso.length > 0) - (A.iso.length > 0) || bedLoad(C) - bedLoad(A) || BEDS.indexOf(a) - BEDS.indexOf(c);
+    });
+    list.forEach(function (id) {
+      var b = S.beds[id], g = groupOf(id);
+      var ok = nurses.filter(function (n) { return !(b.iso.length && isPreg(n)); });
+      if (!ok.length) { unassigned.push(id); return; }
+      ok.sort(function (x, y) {
+        var nx = beds[x].some(function (k) { return groupOf(k) === g; }) ? 0.6 : 0;
+        var ny = beds[y].some(function (k) { return groupOf(k) === g; }) ? 0.6 : 0;
+        return (load[x] - nx) - (load[y] - ny) || beds[x].length - beds[y].length || nurses.indexOf(x) - nurses.indexOf(y);
+      });
+      var n = ok[0]; map[id] = n; beds[n].push(id); load[n] += bedLoad(b);
+    });
+    // Tidy-up: swap beds of equal load between nurses when it puts each nurse's beds in fewer rooms.
+    var spread = function (arr) { var s = {}; arr.forEach(function (k) { s[groupOf(k)] = 1; }); return Object.keys(s).length; };
+    var allowed = function (id, n) { return !(S.beds[id].iso.length && isPreg(n)); };
+    for (var pass = 0, improved = true; improved && pass < 60; pass++) {
+      improved = false;
+      for (var i = 0; i < nurses.length && !improved; i++) for (var j = i + 1; j < nurses.length && !improved; j++) {
+        var x = nurses[i], y = nurses[j];
+        for (var a = 0; a < beds[x].length && !improved; a++) for (var c = 0; c < beds[y].length && !improved; c++) {
+          var p = beds[x][a], q = beds[y][c];
+          if (bedLoad(S.beds[p]) !== bedLoad(S.beds[q]) || !allowed(p, y) || !allowed(q, x)) continue;
+          var before = spread(beds[x]) + spread(beds[y]);
+          var nx = beds[x].slice(), ny = beds[y].slice(); nx[a] = q; ny[c] = p;
+          if (spread(nx) + spread(ny) < before) { beds[x] = nx; beds[y] = ny; map[q] = x; map[p] = y; improved = true; }
+        }
+      }
+    }
+    nurses.forEach(function (n) { beds[n].sort(function (a, c) { return BEDS.indexOf(a) - BEDS.indexOf(c); }); });
+    return { map: map, load: load, beds: beds, unassigned: unassigned };
+  }
+  function viewAuto(staff) {
+    var duty = onDuty(), p = S.proposal;
+    var h = '<section class="panel auto-panel"><h2>⚡ ' + esc(t('autoTitle')) + '</h2>' +
+      '<p class="muted small">' + esc(t('loadRule')) + '</p>' +
+      '<p class="small"><b>' + esc(t('onDutyHint')) + '</b></p><div class="inf-chips staff-chips">' +
+      staff.map(function (n) {
+        return '<button class="ichip staff-chip duty' + (duty.indexOf(n) >= 0 ? ' on' : '') + '" data-act="dutyToggle" data-v="' + esc(n) + '"><bdi>' + esc(n) + '</bdi>' + (isPreg(n) ? ' 🤰' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<button class="btn btn-primary auto-go" data-act="autoSuggest">⚡ ' + esc(t('suggest')) + '</button>';
+    if (p) {
+      h += '<div class="proposal">' + p.nurses.map(function (n) {
+        return '<div class="prow"><span class="pname"><bdi>' + esc(n) + '</bdi>' + (isPreg(n) ? ' 🤰' : '') + '</span>' +
+          '<span class="pbeds">' + (p.beds[n].length ? p.beds[n].map(function (id) {
+            var b = S.beds[id];
+            return '<span class="pbed s-' + b.status + '">' + bid(id) + (b.iso.length ? ' 🦠' : '') + (hasVaso(b) ? ' ⚠️' : '') + '</span>';
+          }).join('') : '—') + '</span>' +
+          '<span class="pload">' + esc(t('loadLbl')) + ' ' + p.load[n] + '</span></div>';
+      }).join('') +
+        (p.unassigned.length ? '<p class="warn">⚠️ ' + esc(t('unassignedWarn', { beds: p.unassigned.join(', ') })) + '</p>' : '') +
+        '<button class="btn btn-primary auto-go" data-act="autoApply">✓ ' + esc(t('applyAssign')) + '</button></div>';
+    }
+    return h + '</section>';
   }
   function clearAssignments() {
     BEDS.forEach(function (id) { if (S.beds[id].nurse) { S.beds[id].nurse = ''; touch(id); } });
@@ -848,8 +933,12 @@
       '<button class="btn" data-act="newShift">' + esc(t('newShift')) + '</button></section>' +
       '<section class="panel"><h2>' + esc(t('privacy')) + '</h2><p>🔒 ' + esc(t('privacyNote')) + '</p><p class="muted">' + esc(t('about')) + '</p>' +
       (persistTxt ? '<p class="small">' + esc(t('storage')) + ': ' + esc(persistTxt) + '</p>' : '') + '</section>' +
+      '<section class="panel"><h2>📥 ' + esc(t('importTitle')) + '</h2><p class="muted">' + esc(t('importHint')) + '</p>' +
+      '<label class="btn btn-primary import-file">📂 ' + esc(t('importFile')) + '<input type="file" id="importFile" accept=".json,application/json,text/plain"></label>' +
+      '<textarea id="importText" class="import-text" dir="ltr" rows="3" placeholder="' + esc(t('importPh')) + '"></textarea>' +
+      '<button class="btn" data-act="importPaste">' + esc(t('importPaste')) + '</button></section>' +
       '<section class="panel danger-zone"><button class="btn btn-danger" data-act="eraseAll">⚠️ ' + esc(t('eraseAll')) + '</button></section>' +
-      '<p class="muted small center">HDU Board v1.3 · offline · no server</p>';
+      '<p class="muted small center">HDU Board v1.4 · offline · no server</p>';
   }
 
   // ---------- Actions ----------
@@ -980,6 +1069,38 @@
       else b.tasks = b.tasks.filter(function (y) { return y !== x; });
       touch(b.id); render();
     },
+    staffPreg: function (el) {
+      var info = S.settings.staffInfo = S.settings.staffInfo || {}, n = el.dataset.v;
+      info[n] = Object.assign({}, info[n], { preg: !isPreg(n) });
+      S.proposal = null; saveSettings(); render();
+    },
+    dutyToggle: function (el) {
+      var d = onDuty(), n = el.dataset.v;
+      S.settings.onDuty = d.indexOf(n) >= 0 ? d.filter(function (x) { return x !== n; }) : d.concat([n]);
+      S.proposal = null; saveSettings(); render();
+    },
+    autoSuggest: function () {
+      var duty = staffList().filter(function (n) { return onDuty().indexOf(n) >= 0; });
+      if (!duty.length) { toast(t('noDuty')); return; }
+      if (!BEDS.some(function (id) { return occupied(S.beds[id]); })) { toast(t('noBeds')); return; }
+      var r = autoAssign(duty); r.nurses = duty; S.proposal = r; render();
+      var pe = $('.proposal'); if (pe && pe.scrollIntoView) pe.scrollIntoView({ block: 'nearest' });
+    },
+    autoApply: function () {
+      var p = S.proposal; if (!p) return;
+      modal({ title: esc(t('applyQ')), msg: t('applyMsg'), ok: t('applyAssign') }).then(function (ok) {
+        if (!ok) return;
+        BEDS.forEach(function (id) {
+          var b = S.beds[id];
+          if (!occupied(b)) return;
+          var n = p.map[id] || '';
+          if (b.nurse !== n) { b.nurse = n; touch(id); }
+        });
+        S.proposal = null;
+        flush().then(function () { toast(t('applied')); render(); });
+      });
+    },
+    importPaste: function () { var ta = $('#importText'); if (ta && ta.value.trim()) importData(ta.value); else if (ta) ta.focus(); },
     outBack: function () {
       var b = curBed(); if (!b) return;
       b.out = { to: '', since: '', detail: '' };
@@ -1061,6 +1182,64 @@
     var fn = ACTIONS[el.dataset.act];
     if (fn) { e.preventDefault(); fn(el); }
   });
+  // ---------- Import (prepared bed data; only known clinical fields are kept, never names) ----------
+  function str(v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; }
+  function sanitizeBed(id, src) {
+    var b = emptyBed(id), cur = S.beds[id];
+    if (STATUSES.indexOf(src.status) >= 0) b.status = src.status;
+    b.diagnosis = str(src.diagnosis, 80);
+    b.dnr = src.dnr === true;
+    b.iso = (Array.isArray(src.iso) ? src.iso : []).filter(function (x) { return ISO.indexOf(x) >= 0; });
+    var o2 = src.o2 || {};
+    if (O2.indexOf(o2.type) >= 0) b.o2 = { type: o2.type, detail: str(o2.detail, 30) };
+    LINES.forEach(function (l) {
+      var x = (src.lines || {})[l];
+      if (x && x.on === true) b.lines[l] = { on: true, detail: str(x.detail, 40) };
+    });
+    b.fall = src.fall === true; b.restraints = src.restraints === true; b.npo = src.npo === true;
+    var pi = src.pi || {};
+    if (PI_STAGES.indexOf(pi.stage) >= 0) b.pi = { stage: pi.stage, site: str(pi.site, 40) };
+    b.infusions = (Array.isArray(src.infusions) ? src.infusions : []).map(function (i) {
+      return typeof i === 'string' ? { name: str(i, 40), rate: '', conc: '' } : { name: str(i && i.name, 40), rate: str(i && i.rate, 30), conc: str(i && i.conc, 30) };
+    }).filter(function (i) { return i.name; });
+    b.tasks = (Array.isArray(src.tasks) ? src.tasks : []).map(function (x) {
+      return { id: uid(), cat: TASK_CATS.indexOf(x && x.cat) >= 0 ? x.cat : 'other', text: str(x && x.text, 80),
+        time: /^\d{2}:\d{2}$/.test(x && x.time) ? x.time : '', done: false };
+    }).filter(function (x) { return x.text; });
+    b.handover = str(src.handover, 1000);
+    b.nurse = cur ? cur.nurse : ''; // keep this shift's assignment
+    if (b.status === 'empty' && hasAnyData(b)) b.status = 'yellow';
+    return b;
+  }
+  function importData(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { toast(t('importBad')); return; }
+    var list = Array.isArray(data) ? data : data && Array.isArray(data.beds) ? data.beds : null;
+    if (!list) { toast(t('importBad')); return; }
+    var beds = list.filter(function (x) { return x && BEDS.indexOf(String(x.id)) >= 0; });
+    if (!beds.length) { toast(t('importBad')); return; }
+    modal({ title: esc(t('importQ', { n: beds.length })), msg: t('importMsg'), ok: t('importOk') }).then(function (ok) {
+      if (!ok) return;
+      var custom = S.settings.customInfusions || [];
+      beds.forEach(function (x) {
+        var b = sanitizeBed(String(x.id), x);
+        b.infusions.forEach(function (i) {
+          if (infList().indexOf(i.name) < 0 && custom.indexOf(i.name) < 0) custom.push(i.name);
+        });
+        S.beds[b.id] = b; touch(b.id);
+      });
+      S.settings.customInfusions = custom; saveSettings();
+      flush().then(function () { toast(t('importDone', { n: beds.length })); go('#/'); });
+    });
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'importFile' || !e.target.files || !e.target.files[0]) return;
+    var r = new FileReader();
+    r.onload = function () { importData(String(r.result)); };
+    r.readAsText(e.target.files[0]);
+    e.target.value = '';
+  });
+
   document.addEventListener('input', function (e) {
     var el = e.target, b = curBed();
     if (!b || !el.dataset || !el.dataset.f) return;
@@ -1085,7 +1264,7 @@
   ['pointerdown', 'touchstart', 'scroll'].forEach(function (ev) {
     window.addEventListener(ev, function () { S.lastActivity = Date.now(); }, { passive: true });
   });
-  window.addEventListener('hashchange', function () { S.route = parseRoute(); if (!S.locked) render(); });
+  window.addEventListener('hashchange', function () { S.route = parseRoute(); S.proposal = null; if (!S.locked) render(); });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       S.hiddenAt = Date.now(); flush();

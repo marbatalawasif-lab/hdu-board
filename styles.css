@@ -325,3 +325,23 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
 .pendb.tpend { background: #f97316; border-color: #f97316; color: #fff; }
 .pendb.tdone { background: #16a34a; border-color: #16a34a; color: #fff; }
 .pend-panel h2 .small { font-weight: 500; }
+
+/* ----- Import ----- */
+.import-file { position: relative; overflow: hidden; margin: 6px 0 10px; }
+.import-file input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; }
+.import-text { width: 100%; min-height: 70px; border: 1px solid #c9d0d7; border-radius: 10px; padding: 10px; font: 13px ui-monospace, Menlo, monospace; margin-bottom: 8px; box-sizing: border-box; }
+
+/* ----- Auto assignment ----- */
+.preg-t { border: 0; border-radius: 999px; padding: 4px 10px; min-height: 32px; background: rgba(255,255,255,.25); color: #fff; font-weight: 700; }
+.preg-t.on { background: #f9a8d4; color: #831843; }
+.auto-panel { border: 2px solid #c7d2fe; }
+.staff-chip.duty.on { background: #0f5f6e; border-color: #0f5f6e; color: #fff; }
+.auto-go { margin-top: 12px; min-height: 52px; font-size: 17px; }
+.proposal { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.prow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); flex-wrap: wrap; }
+.pname { font-weight: 800; min-width: 90px; unicode-bidi: plaintext; }
+.pbeds { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; }
+.pbed { border: 2px solid #c9d0d7; border-radius: 8px; padding: 2px 8px; font-weight: 700; background: #fff; }
+.pbed.s-red { border-color: #dc2626; background: #fef2f2; } .pbed.s-yellow { border-color: #eab308; background: #fefce8; } .pbed.s-green { border-color: #16a34a; background: #f0fdf4; }
+.pload { font-weight: 700; color: #334155; white-space: nowrap; }
+.warn { color: #b45309; font-weight: 700; }
