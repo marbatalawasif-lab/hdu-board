@@ -427,3 +427,20 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
 @keyframes rmPulse { 50% { box-shadow: 0 0 0 8px rgba(251,146,60,.6); } }
 @media print { #remind { display: none; } }
 #remind .btn:not(.btn-primary) { color: #1f2937; background: #fff; min-width: 52px; font-weight: 900; }
+.med-cat-h { font-weight: 800; color: #0f5f6e; margin: 10px 0 4px; font-size: 15px; }
+.med-cats .mc.on, .med-pick .ichip.on { background: #0f5f6e; border-color: #0f5f6e; color: #fff; }
+.med-pick { margin: 6px 0 10px; padding: 8px; background: #f1f5f9; border-radius: 12px; }
+.med-pick .ichip { min-height: 44px; }
+
+/* ----- Labs / procedures / orders / care ----- */
+.bs-sec { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; padding: 0 12px; background: #fff; }
+.bs-sec > summary { min-height: 52px; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; cursor: pointer; list-style: none; }
+.bs-sec > summary::-webkit-details-marker { display: none; }
+.bs-sec > summary::after { content: '▾'; margin-inline-start: auto; color: #94a3b8; }
+.bs-sec[open] > summary::after { content: '▴'; }
+.bs-sec[open] { padding-bottom: 10px; }
+.fchip.cyc small { font-weight: 600; opacity: .85; margin-inline-start: 4px; }
+.fchip.st-todo, .fchip.st-plan { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+.fchip.st-sent { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
+.fchip.st-back, .fchip.st-done { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.fchip.on { background: #e0f2f1; border-color: #0f5f6e; color: #0f5f6e; font-weight: 800; }

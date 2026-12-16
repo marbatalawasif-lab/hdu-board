@@ -90,12 +90,12 @@
       io: 'Intake / Output', ioIn: 'In', ioOut: 'Out', balance: 'Balance', ioWhat: 'what (IVF, urine, drain)', addIn: '+ In', addOut: '+ Out', ioEntries: 'Entries ({n})',
       bsLines: 'Lines and drains', lineName: 'Line / drain', lineDate: 'dd/mm', daysN: 'day {n}',
       escLbl: 'Call the doctor if…', noteLbl: 'Notes for handover', personalAid: 'Personal aid only — not the official patient record.',
-      bsNewQ: 'Start a new bedside shift?', bsNewMsg: 'Clears tasks, intake/output and handover notes for your beds. Medications (with new dose times), lines and call-the-doctor limits stay.',
+      bsNewQ: 'Start a new bedside shift?', bsNewMsg: 'Clears tasks, intake/output, care given, results and done items for your beds. Pending labs, planned procedures and open orders carry over. Medications (with new dose times), lines and call-the-doctor limits stay.',
       bsNewDone: 'New bedside shift started', undo: 'Undo', undone: 'Undone', copy: 'Copy', copied: 'Copied', close: 'Close',
       sbarTitle: 'Bedside handover', notDone: 'Not done', callIf: 'Call doctor if',
       meds: 'Medications', medName: 'Medication', medDose: 'Dose / route', medFirst: 'First dose', freqOnce: 'Once',
       medHint: 'Doses for this shift are added to the tasks and reminders automatically.', medFrom: 'from', nextDose: 'next',
-      remindTitle: 'Due now', show: 'Show', remindNote: 'Reminders sound only while the app is open on screen.', medDil: 'Dilution (e.g. 100 ml NS)', medOver: 'Over (e.g. 30 min)', medNote: 'Titration / hold / if dose increases…', medAdd: 'Add medication', remindLocked: 'A dose or task is due — unlock to see it'
+      remindTitle: 'Due now', show: 'Show', remindNote: 'Reminders sound only while the app is open on screen.', medDil: 'Dilution (e.g. 100 ml NS)', medOver: 'Over (e.g. 30 min)', medNote: 'Titration / hold / if dose increases…', medAdd: 'Add medication', labsT: 'Labs', procsT: 'Procedures & imaging', ordersT: 'Doctor orders', careT: 'Care I gave', tapCycle: 'Tap: to send → sent → result back → remove', tapCycleP: 'Tap: planned → done → remove', labNote: 'Results to report (e.g. K 3.1, Hb 7.2)', other: 'Other…', stTodo: 'to send', stSent: 'sent', stBack: 'back', stPlan: 'planned', stDone: 'done', orderText: 'New order', careHint: 'Tap to log it with the time now', labsPending: 'Labs pending', labsBack: 'Labs back', procsPlan: 'Procedures planned', procsDone: 'Procedures done', ordersOpen: 'Orders not done', careGiven: 'Care given', pickCat: 'Pick the class, then the medication (or type its name):', typeName: 'Type the name in the box below', remindLocked: 'A dose or task is due — unlock to see it'
     },
     ar: {
       appName: 'لوحة HDU', home: 'الأسرة', rounds: 'الراوند', handover: 'التسليم', settings: 'الإعدادات', lock: 'قفل',
@@ -155,12 +155,12 @@
       io: 'الداخل / الخارج', ioIn: 'داخل', ioOut: 'خارج', balance: 'الفرق', ioWhat: 'وش هو (IVF، بول، درين)', addIn: '+ داخل', addOut: '+ خارج', ioEntries: 'القيود ({n})',
       bsLines: 'الخطوط والدرينات', lineName: 'الخط / الدرين', lineDate: 'يوم/شهر', daysN: 'يوم {n}',
       escLbl: 'اتصل بالطبيب إذا…', noteLbl: 'ملاحظات للتسليم', personalAid: 'مساعدة شخصية فقط — مو السجل الرسمي للمريض.',
-      bsNewQ: 'تبدأ شفت جديد بجانب السرير؟', bsNewMsg: 'يمسح المهام والداخل/الخارج وملاحظات التسليم لأسرّتك. الأدوية (بأوقات جرعات جديدة) والخطوط وحدود الاتصال بالطبيب تبقى.',
+      bsNewQ: 'تبدأ شفت جديد بجانب السرير؟', bsNewMsg: 'يمسح المهام والداخل/الخارج والعناية والنتائج واللي خلص لأسرّتك. التحاليل المعلقة والإجراءات المخططة والأوامر اللي ما خلصت تبقى. الأدوية (بأوقات جرعات جديدة) والخطوط وحدود الاتصال بالطبيب تبقى.',
       bsNewDone: 'بدأ شفت جديد بجانب السرير', undo: 'تراجع', undone: 'تم التراجع', copy: 'نسخ', copied: 'تم النسخ', close: 'إغلاق',
       sbarTitle: 'تسليم بجانب السرير', notDone: 'ما خلص', callIf: 'اتصل بالطبيب إذا',
       meds: 'الأدوية', medName: 'الدواء', medDose: 'الجرعة / الطريقة', medFirst: 'أول جرعة', freqOnce: 'مرة وحدة',
       medHint: 'جرعات هذا الشفت تنضاف للمهام والتذكير تلقائياً.', medFrom: 'من', nextDose: 'الجاية',
-      remindTitle: 'حان الوقت', show: 'عرض', remindNote: 'التذكير يرن بس والتطبيق مفتوح على الشاشة.', medDil: 'التخفيف (مثلاً 100 ml NS)', medOver: 'المدة (مثلاً 30 دقيقة)', medNote: 'التعديل / متى يوقف / إذا زادت الجرعة…', medAdd: 'إضافة دواء', remindLocked: 'فيه جرعة أو مهمة حان وقتها — افتح القفل'
+      remindTitle: 'حان الوقت', show: 'عرض', remindNote: 'التذكير يرن بس والتطبيق مفتوح على الشاشة.', medDil: 'التخفيف (مثلاً 100 ml NS)', medOver: 'المدة (مثلاً 30 دقيقة)', medNote: 'التعديل / متى يوقف / إذا زادت الجرعة…', medAdd: 'إضافة دواء', labsT: 'التحاليل', procsT: 'الإجراءات والأشعة', ordersT: 'أوامر الطبيب', careT: 'العناية اللي قدمتها', tapCycle: 'اضغط: ينسحب ← انسحب ← طلعت النتيجة ← إزالة', tapCycleP: 'اضغط: مخطط ← تم ← إزالة', labNote: 'نتائج لازم تتبلغ (مثلاً K 3.1، Hb 7.2)', other: 'أخرى…', stTodo: 'ينسحب', stSent: 'انسحب', stBack: 'طلعت', stPlan: 'مخطط', stDone: 'تم', orderText: 'أمر جديد', careHint: 'اضغط عشان تسجلها بالوقت الحين', labsPending: 'تحاليل معلقة', labsBack: 'تحاليل طلعت', procsPlan: 'إجراءات مخططة', procsDone: 'إجراءات تمت', ordersOpen: 'أوامر ما خلصت', careGiven: 'العناية المقدمة', pickCat: 'اختر التصنيف ثم الدواء (أو اكتب اسمه):', typeName: 'اكتب الاسم في الخانة تحت', remindLocked: 'فيه جرعة أو مهمة حان وقتها — افتح القفل'
     }
   };
 
@@ -969,17 +969,73 @@
   function pb(id) {
     var p = S.bs.p[id] || (S.bs.p[id] = { tasks: [], io: [], lines: [], esc: '', note: '' });
     if (!p.meds) p.meds = [];
+    if (!p.labs) { p.labs = []; p.procs = []; p.orders = []; p.care = []; p.labNote = ''; }
     return p;
+  }
+  // Labs, procedures, doctor orders, care given (bedside, this shift)
+  var LABS = ['CBC', 'U&E', 'LFT', 'Coag', 'ABG', 'VBG', 'Lactate', 'CRP', 'Procalcitonin', 'Mg / PO4', 'Ca', 'Troponin', 'Amylase / Lipase', 'TFT',
+    'Blood culture', 'Urine culture', 'Sputum culture', 'Wound swab', 'Type & screen', 'Drug level (trough)', 'Urinalysis'];
+  var PROCS = ['Foley insertion', 'NGT insertion', 'Cannula', 'Central line', 'Arterial line', 'Blood transfusion', 'Platelets / FFP', 'Dialysis / CRRT',
+    'Chest drain', 'Thoracentesis', 'Paracentesis', 'LP', 'Bronchoscopy', 'Endoscopy', 'NIV start', 'Wound dressing (doctor)'];
+  var ORDERS = ['Repeat ABG', 'Repeat labs', 'Fluid bolus', 'Increase O₂', 'Wean O₂', 'NPO', 'Start feed', 'Transfuse', 'Consult', 'Strict I/O',
+    'Change antibiotic', 'Hold medication', 'New medication', 'Mobilise'];
+  var CARE = ['Bed bath', 'Mouth care', 'Eye care', 'Repositioning', 'Pressure area care', 'Suction', 'Chest physio', 'Trach care', 'Catheter care',
+    'Wound dressing', 'Line dressing', 'NGT feed / flush', 'Mobilised', 'Family updated', 'Patient education', 'Restraint check'];
+  var LAB_ST = ['todo', 'sent', 'back'], LAB_I = { todo: '⏳', sent: '📤', back: '✅' }, PROC_I = { plan: '⏳', done: '✅' };
+  function stName(s) { return t({ todo: 'stTodo', sent: 'stSent', back: 'stBack', plan: 'stPlan', done: 'stDone' }[s]); }
+  function cycleItem(list, n, states) {
+    var x = list.filter(function (y) { return y.n === n; })[0];
+    if (!x) { list.push({ n: n, s: states[0], t: hhmm() }); return list; }
+    var i = states.indexOf(x.s);
+    if (i < states.length - 1) { x.s = states[i + 1]; x.t = hhmm(); return list; }
+    return list.filter(function (y) { return y !== x; });
+  }
+  function cycleChips(id, list, names, act, icons) {
+    var extra = list.filter(function (x) { return names.indexOf(x.n) < 0; }).map(function (x) { return x.n; });
+    return names.concat(extra).map(function (n) {
+      var x = list.filter(function (y) { return y.n === n; })[0];
+      return '<button class="fchip cyc' + (x ? ' st-' + x.s : '') + '" data-act="' + act + '" data-bed="' + esc(id) + '" data-v="' + esc(n) + '" dir="ltr">' +
+        (x ? icons[x.s] + ' ' : '') + esc(n) + (x ? ' <small>' + esc(stName(x.s)) + ' ' + esc(x.t) + '</small>' : '') + '</button>';
+    }).join('');
+  }
+  function bsSec(icon, title, count, open, inner) {
+    return '<details class="bs-sec"' + (open ? ' open' : '') + '><summary><span>' + icon + ' ' + esc(title) + '</span>' + (count ? ' <span class="pill">' + count + '</span>' : '') + '</summary>' + inner + '</details>';
   }
   // Medications: each dose in this shift becomes a task linked by med id
   var ROUTES = ['IV', 'PO', 'NG', 'SC', 'IM', 'Neb', 'PR', 'Topical'];
   var FREQS = [0, 1, 2, 4, 6, 8, 12, 24];
-  var STD_MEDS = ['Vancomycin', 'Piperacillin-Tazobactam', 'Meropenem', 'Ceftriaxone', 'Cefazolin', 'Metronidazole', 'Ampicillin', 'Azithromycin',
-    'Fluconazole', 'Acyclovir', 'Pantoprazole', 'Omeprazole', 'Paracetamol', 'Enoxaparin', 'Heparin', 'Insulin', 'Furosemide', 'Potassium chloride',
-    'Magnesium sulfate', 'Calcium gluconate', 'Ondansetron', 'Metoclopramide', 'Levetiracetam', 'Phenytoin', 'Morphine', 'Fentanyl', 'Tramadol',
-    'Hydrocortisone', 'Dexamethasone', 'Methylprednisolone', 'Amiodarone', 'Albumin', 'Salbutamol', 'Ipratropium', 'Lactulose', 'Nimodipine', 'Mannitol'];
+  // Drug classes (names only; no doses are suggested — always follow the order)
+  var MED_CATS = [
+    { k: 'abx', i: '🦠', en: 'Antibiotics', ar: 'مضادات حيوية', m: ['Vancomycin', 'Piperacillin-Tazobactam', 'Meropenem', 'Imipenem', 'Ceftriaxone', 'Cefazolin', 'Cefepime',
+      'Ceftazidime', 'Cefuroxime', 'Metronidazole', 'Ampicillin', 'Amoxicillin-Clavulanate', 'Azithromycin', 'Clarithromycin', 'Ciprofloxacin', 'Levofloxacin',
+      'Gentamicin', 'Amikacin', 'Linezolid', 'Clindamycin', 'Colistin', 'Tigecycline', 'Co-trimoxazole', 'Doxycycline'] },
+    { k: 'afv', i: '🍄', en: 'Antifungal / antiviral', ar: 'مضادات فطريات وفيروسات', m: ['Fluconazole', 'Caspofungin', 'Micafungin', 'Voriconazole', 'Amphotericin B', 'Acyclovir', 'Oseltamivir'] },
+    { k: 'pain', i: '💢', en: 'Analgesics', ar: 'مسكنات ألم', m: ['Paracetamol', 'Morphine', 'Fentanyl', 'Tramadol', 'Pethidine', 'Ketorolac', 'Diclofenac', 'Ibuprofen'] },
+    { k: 'sed', i: '😴', en: 'Sedation / psych', ar: 'مهدئات', m: ['Midazolam', 'Propofol', 'Dexmedetomidine', 'Lorazepam', 'Diazepam', 'Haloperidol', 'Quetiapine'] },
+    { k: 'coag', i: '🩸', en: 'Anticoagulant / antiplatelet', ar: 'مميعات ومضادات صفائح', m: ['Enoxaparin', 'Heparin', 'Warfarin', 'Aspirin', 'Clopidogrel', 'Tranexamic acid', 'Vitamin K'] },
+    { k: 'gi', i: '🫃', en: 'GI / antiemetic', ar: 'جهاز هضمي وضد الترجيع', m: ['Pantoprazole', 'Omeprazole', 'Esomeprazole', 'Ondansetron', 'Metoclopramide', 'Lactulose', 'Senna', 'Octreotide'] },
+    { k: 'lyte', i: '🧂', en: 'Electrolytes / fluids', ar: 'أملاح وسوائل', m: ['Potassium chloride', 'Magnesium sulfate', 'Calcium gluconate', 'Sodium bicarbonate', 'Potassium phosphate', 'Albumin', 'Dextrose 50%'] },
+    { k: 'cv', i: '❤️', en: 'Cardiac / BP', ar: 'قلب وضغط', m: ['Amiodarone', 'Digoxin', 'Metoprolol', 'Bisoprolol', 'Labetalol', 'Hydralazine', 'Amlodipine', 'Captopril', 'Atorvastatin'] },
+    { k: 'diur', i: '💧', en: 'Diuretics', ar: 'مدرات بول', m: ['Furosemide', 'Spironolactone', 'Mannitol', 'Acetazolamide', 'Hydrochlorothiazide'] },
+    { k: 'endo', i: '💉', en: 'Insulin / steroids', ar: 'إنسولين وستيرويد', m: ['Insulin', 'Hydrocortisone', 'Dexamethasone', 'Methylprednisolone', 'Prednisolone', 'Levothyroxine'] },
+    { k: 'neuro', i: '🧠', en: 'Neuro / anticonvulsant', ar: 'أعصاب وضد التشنج', m: ['Levetiracetam', 'Phenytoin', 'Valproate', 'Nimodipine', 'Carbamazepine'] },
+    { k: 'resp', i: '🫁', en: 'Respiratory / nebs', ar: 'تنفس وبخاخات', m: ['Salbutamol', 'Ipratropium', 'Budesonide', 'N-acetylcysteine', 'Hypertonic saline 3%'] },
+    { k: 'other', i: '➕', en: 'Other', ar: 'أخرى', m: [] }
+  ];
+  var STD_MEDS = [];
+  MED_CATS.forEach(function (c) { STD_MEDS = STD_MEDS.concat(c.m); });
+  function catName(k) { var c = MED_CATS.filter(function (x) { return x.k === k; })[0] || MED_CATS[MED_CATS.length - 1]; return c.i + ' ' + (S.settings.lang === 'en' ? c.en : c.ar); }
+  function catOfName(n) {
+    var lc = (n || '').toLowerCase(), c = MED_CATS.filter(function (x) { return x.m.some(function (y) { return y.toLowerCase() === lc; }); })[0];
+    return c ? c.k : ((S.settings.medCat || {})[n] || '');
+  }
+  function catMeds(k) {
+    var c = MED_CATS.filter(function (x) { return x.k === k; })[0], own = S.settings.medCat || {};
+    return (c ? c.m : []).concat(Object.keys(own).filter(function (n) { return own[n] === k && STD_MEDS.indexOf(n) < 0; }).sort());
+  }
   function medDl() {
-    var all = STD_MEDS.concat((S.settings.medNames || []).filter(function (n) { return STD_MEDS.indexOf(n) < 0; }));
+    var own = Object.keys(S.settings.medCat || {}).concat(S.settings.medNames || []);
+    var all = STD_MEDS.concat(own.filter(function (n, i) { return STD_MEDS.indexOf(n) < 0 && own.indexOf(n) === i; }));
     return '<datalist id="medDl">' + all.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
   }
   function medLabel(m) { return m.name + (m.dose ? ' ' + m.dose : '') + (m.route ? ' ' + m.route : ''); }
@@ -1071,10 +1127,9 @@
       '<div class="chips">' + chips(b) + '</div>' +
       (b.diagnosis ? '<div class="dx"><b>' + esc(b.diagnosis) + '</b></div>' : '') +
       (b.handover ? '<details class="bs-plan"><summary>' + esc(t('notes')) + '</summary><div dir="auto" class="ho-notes">' + esc(b.handover) + '</div></details>' : '');
-    // Medications
+    // Medications, grouped by drug class
     var E = esc(id);
-    h += '<h3>💊 ' + esc(t('meds')) + '</h3>' +
-      (p.meds.length ? '<ul class="bs-meds">' + p.meds.map(function (m) {
+    var medLi = function (m) {
         var nd = nextDose(id, m);
         return '<li><div class="med-main"><b dir="ltr">' + esc(m.name) + '</b> <span dir="ltr">' + esc(m.dose) + '</span> <span class="pill">' + esc(m.route) + '</span> ' +
           '<span class="pill" dir="ltr">' + (m.freq ? 'q' + m.freq + 'h' : esc(t('freqOnce'))) + '</span>' +
@@ -1082,8 +1137,24 @@
           '<button class="x-del" data-act="medDel" data-bed="' + E + '" data-id="' + m.id + '" aria-label="' + esc(t('remove')) + '">✕</button></div>' +
           ((m.dil || m.over) ? '<div class="med-how" dir="auto">💧 ' + esc([m.dil, m.over].filter(Boolean).join(' · ')) + '</div>' : '') +
           (m.note ? '<div class="med-note" dir="auto">⚠ ' + esc(m.note) + '</div>' : '') + '</li>';
-      }).join('') + '</ul>' : '') +
+    };
+    h += '<h3>💊 ' + esc(t('meds')) + (p.meds.length ? ' <span class="muted small">· ' + p.meds.length + '</span>' : '') + '</h3>' +
+      MED_CATS.map(function (c) {
+        var ms = p.meds.filter(function (m) { return (m.cat || catOfName(m.name) || 'other') === c.k; });
+        return ms.length ? '<div class="med-cat-h">' + esc(catName(c.k)) + '</div><ul class="bs-meds">' + ms.map(medLi).join('') + '</ul>' : '';
+      }).join('') +
       '<details class="med-form"' + (p.meds.length ? '' : ' open') + '><summary>+ ' + esc(t('medAdd')) + '</summary>' +
+      '<p class="muted small">' + esc(t('pickCat')) + '</p>' +
+      '<div class="inf-chips med-cats">' + MED_CATS.map(function (c) {
+        return '<button type="button" class="fchip mc" data-act="medCat" data-bed="' + E + '" data-v="' + c.k + '">' + esc(catName(c.k)) + '</button>';
+      }).join('') + '</div>' +
+      MED_CATS.map(function (c) {
+        var ms = catMeds(c.k);
+        return '<div class="inf-chips med-pick" data-bed="' + E + '" data-cat="' + c.k + '" hidden>' + ms.map(function (n) {
+          return '<button type="button" class="ichip" data-act="medPick" data-bed="' + E + '" data-cat="' + c.k + '" data-v="' + esc(n) + '" dir="ltr">' + esc(n) + '</button>';
+        }).join('') + (c.k === 'other' || !ms.length ? '<span class="muted small">' + esc(t('typeName')) + '</span>' : '') + '</div>';
+      }).join('') +
+      '<input type="hidden" class="md-cat" data-bed="' + E + '" value="">' +
       '<div class="med-grid">' +
       '<input class="md-name" data-bed="' + E + '" type="text" dir="ltr" maxlength="40" placeholder="' + esc(t('medName')) + '" autocomplete="off" list="medDl">' +
       '<input class="md-dose" data-bed="' + E + '" type="text" dir="ltr" maxlength="25" placeholder="1 g / 40 mg" autocomplete="off">' +
@@ -1111,6 +1182,49 @@
           (tk.d ? ' <span class="muted small" dir="ltr">(' + esc(tk.d) + ')</span>' : '') +
           '<button class="x-del" data-act="bsTaskDel" data-bed="' + esc(id) + '" data-id="' + tk.id + '" aria-label="' + esc(t('remove')) + '">✕</button></li>';
       }).join('') + '</ul>' : '');
+    // Labs
+    var labOpen = p.labs.filter(function (x) { return x.s !== 'back'; }).length;
+    h += bsSec('🧪', t('labsT'), labOpen || '', p.labs.length > 0 || !!p.labNote,
+      '<p class="muted small">' + esc(t('tapCycle')) + '</p><div class="inf-chips">' + cycleChips(id, p.labs, LABS, 'labTap', LAB_I) + '</div>' +
+      '<div class="task-add bs-add"><input class="lab-x" data-bed="' + esc(id) + '" type="text" dir="ltr" maxlength="30" placeholder="' + esc(t('other')) + '" autocomplete="off">' +
+      '<button class="btn" data-act="labAdd" data-bed="' + esc(id) + '">+ ' + esc(t('add')) + '</button></div>' +
+      '<label class="fld"><span>' + esc(t('labNote')) + '</span><textarea dir="auto" rows="2" data-bs="labNote" data-bed="' + esc(id) + '">' + esc(p.labNote) + '</textarea></label>');
+    // Procedures & imaging (imaging is shared with the board's pending tests)
+    var procOpen = p.procs.filter(function (x) { return x.s === 'plan'; }).length + pendingTests(b).length;
+    h += bsSec('🩻', t('procsT'), procOpen || '', p.procs.length > 0 || pendingTests(b).length > 0 || doneTests(b).length > 0,
+      '<div class="inf-chips">' + PEND.map(function (n) {
+        var x = testTask(b, n), s = x ? (x.done ? 'done' : 'plan') : '';
+        return '<button class="fchip cyc' + (s ? ' st-' + s : '') + '" data-act="pendTap" data-bed="' + esc(id) + '" data-v="' + esc(n) + '" dir="ltr">' + (s ? PROC_I[s] + ' ' : '') + esc(n) +
+          (s ? ' <small>' + esc(stName(s)) + '</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<p class="muted small">' + esc(t('tapCycleP')) + '</p><div class="inf-chips">' + cycleChips(id, p.procs, PROCS, 'procTap', PROC_I) + '</div>' +
+      '<div class="task-add bs-add"><input class="proc-x" data-bed="' + esc(id) + '" type="text" dir="ltr" maxlength="40" placeholder="' + esc(t('other')) + '" autocomplete="off">' +
+      '<button class="btn" data-act="procAdd" data-bed="' + esc(id) + '">+ ' + esc(t('add')) + '</button></div>');
+    // Doctor orders
+    var ordOpen = p.orders.filter(function (x) { return !x.d; }).length;
+    h += bsSec('🩺', t('ordersT'), ordOpen || '', p.orders.length > 0,
+      '<div class="inf-chips">' + ORDERS.map(function (n) {
+        return '<button class="fchip" data-act="ordQuick" data-bed="' + esc(id) + '" data-v="' + esc(n) + '" dir="ltr">' + esc(n) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="task-add bs-add"><input class="ord-x" data-bed="' + esc(id) + '" type="text" dir="auto" maxlength="80" placeholder="' + esc(t('orderText')) + '" autocomplete="off">' +
+      '<button class="btn btn-primary" data-act="ordAdd" data-bed="' + esc(id) + '">+ ' + esc(t('add')) + '</button></div>' +
+      (p.orders.length ? '<ul class="bs-tasks">' + p.orders.map(function (o) {
+        return '<li class="' + (o.d ? 'done' : '') + '"><button class="tick' + (o.d ? ' on' : '') + '" data-act="ordTick" data-bed="' + esc(id) + '" data-id="' + o.id + '" aria-label="done">' + (o.d ? '✓' : '') + '</button>' +
+          '<b dir="ltr">' + esc(o.t) + '</b> <span class="ttext">' + esc(o.x) + '</span>' + (o.d ? ' <span class="muted small" dir="ltr">(' + esc(o.d) + ')</span>' : '') +
+          '<button class="x-del" data-act="ordDel" data-bed="' + esc(id) + '" data-id="' + o.id + '" aria-label="' + esc(t('remove')) + '">✕</button></li>';
+      }).join('') + '</ul>' : ''));
+    // Care I gave
+    h += bsSec('🤲', t('careT'), p.care.length || '', p.care.length > 0,
+      '<p class="muted small">' + esc(t('careHint')) + '</p><div class="inf-chips">' + CARE.map(function (n) {
+        var c = p.care.filter(function (x) { return x.x === n; }).length;
+        return '<button class="fchip' + (c ? ' on' : '') + '" data-act="careLog" data-bed="' + esc(id) + '" data-v="' + esc(n) + '" dir="ltr">' + esc(n) + (c ? ' ×' + c : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="task-add bs-add"><input class="care-x" data-bed="' + esc(id) + '" type="text" dir="auto" maxlength="60" placeholder="' + esc(t('other')) + '" autocomplete="off">' +
+      '<button class="btn" data-act="careAdd" data-bed="' + esc(id) + '">+ ' + esc(t('add')) + '</button></div>' +
+      (p.care.length ? '<ul class="bs-lines">' + p.care.slice().reverse().map(function (c) {
+        return '<li><b dir="ltr">' + esc(c.t) + '</b> <span class="ttext">' + esc(c.x) + '</span>' +
+          '<button class="x-del" data-act="careDel" data-bed="' + esc(id) + '" data-id="' + c.id + '" aria-label="' + esc(t('remove')) + '">✕</button></li>';
+      }).join('') + '</ul>' : ''));
     // Intake / output
     h += '<h3>💧 ' + esc(t('io')) + '</h3><div class="io-tot"><span>' + esc(t('ioIn')) + ' <b>' + tot.i + '</b> ml</span><span>' + esc(t('ioOut')) + ' <b>' + tot.o + '</b> ml</span>' +
       '<span class="' + (tot.b < 0 ? 'neg' : 'pos') + '">' + esc(t('balance')) + ' <b dir="ltr">' + signed(tot.b) + '</b> ml</span></div>' +
@@ -1147,11 +1261,23 @@
       out.push('B: ' + (b.diagnosis || '—'));
       A.push('O₂: ' + (b.o2.type ? t('o2_' + b.o2.type) + (b.o2.detail ? ' ' + b.o2.detail : '') : 'RA'));
       if (b.infusions.length) A.push(t('infusions') + ': ' + b.infusions.map(function (i) { return i.name + (i.rate ? ' ' + i.rate : ''); }).join(', '));
-      if (p.meds.length) A.push(t('meds') + ': ' + p.meds.map(function (m) {
-        return medLabel(m) + ' ' + (m.freq ? 'q' + m.freq + 'h' : t('freqOnce')) + ([m.dil, m.over].filter(Boolean).length ? ' (' + [m.dil, m.over].filter(Boolean).join(', ') + ')' : '') + (m.note ? ' [' + m.note + ']' : '');
-      }).join('; '));
+      if (p.meds.length) A.push(t('meds') + ': ' + MED_CATS.map(function (c) {
+        var ms = p.meds.filter(function (m) { return (m.cat || catOfName(m.name) || 'other') === c.k; });
+        return ms.length ? catName(c.k) + ' — ' + ms.map(function (m) {
+          return medLabel(m) + ' ' + (m.freq ? 'q' + m.freq + 'h' : t('freqOnce')) + ([m.dil, m.over].filter(Boolean).length ? ' (' + [m.dil, m.over].filter(Boolean).join(', ') + ')' : '') + (m.note ? ' [' + m.note + ']' : '');
+        }).join('; ') : '';
+      }).filter(Boolean).join(' / '));
       if (b.npo) A.push('NPO');
       if (b.iso.length) A.push(t('isoShort') + ': ' + b.iso.map(function (x) { return t(x); }).join('+'));
+      var lb = p.labs.filter(function (x) { return x.s === 'back'; }).map(function (x) { return x.n; });
+      if (lb.length || p.labNote) A.push(t('labsBack') + ': ' + lb.join(', ') + (p.labNote ? (lb.length ? ' — ' : '') + p.labNote : ''));
+      var pd = p.procs.filter(function (x) { return x.s === 'done'; }).map(function (x) { return x.n + ' ' + x.t; }).concat(doneTests(b));
+      if (pd.length) A.push(t('procsDone') + ': ' + pd.join(', '));
+      if (p.care.length) {
+        var cg = [], cm = {};
+        p.care.forEach(function (c) { if (!cm[c.x]) { cm[c.x] = []; cg.push(c.x); } cm[c.x].push(c.t); });
+        A.push(t('careGiven') + ': ' + cg.map(function (x) { return x + ' (' + cm[x].join(', ') + ')'; }).join(', '));
+      }
       if (p.io.length) A.push('I/O: ' + t('ioIn') + ' ' + tot.i + ' / ' + t('ioOut') + ' ' + tot.o + ' / ' + t('balance') + ' ' + signed(tot.b) + ' ml');
       var ln = p.lines.map(function (l) { var dd = lineDays(l.dt); return l.x + (l.dt ? ' (' + l.dt + (dd !== null ? ', ' + t('daysN', { n: dd }) : '') + ')' : ''); })
         .concat(LINES.filter(function (l) { return b.lines[l].on; }).map(function (l) { return t(l) + (b.lines[l].detail ? ' (' + b.lines[l].detail + ')' : ''); }));
@@ -1168,7 +1294,12 @@
         return ts.length > 2 ? g + ' ×' + ts.length + ' (' + ts[0] + '–' + ts[ts.length - 1] + ')' : ts.map(function (tm) { return tm + ' ' + g; }).join(', ');
       });
       if (nd.length) R.push(t('notDone') + ': ' + nd.join(', '));
-      var pt = pendingTests(b); if (pt.length) R.push('⏳ ' + pt.join(', '));
+      var lp = p.labs.filter(function (x) { return x.s !== 'back'; }).map(function (x) { return x.n + ' (' + stName(x.s) + ')'; });
+      if (lp.length) R.push(t('labsPending') + ': ' + lp.join(', '));
+      var pp = p.procs.filter(function (x) { return x.s === 'plan'; }).map(function (x) { return x.n; }).concat(pendingTests(b));
+      if (pp.length) R.push(t('procsPlan') + ': ' + pp.join(', '));
+      var oo = p.orders.filter(function (x) { return !x.d; }).map(function (x) { return x.t + ' ' + x.x; });
+      if (oo.length) R.push(t('ordersOpen') + ': ' + oo.join(', '));
       out.push('R: ' + (R.length ? R.join(' | ') : '—'));
       out.push('');
     });
@@ -1242,7 +1373,7 @@
       '<textarea id="importText" class="import-text" dir="ltr" rows="3" placeholder="' + esc(t('importPh')) + '"></textarea>' +
       '<button class="btn" data-act="importPaste">' + esc(t('importPaste')) + '</button></section>' +
       '<section class="panel danger-zone"><button class="btn btn-danger" data-act="eraseAll">⚠️ ' + esc(t('eraseAll')) + '</button></section>' +
-      '<p class="muted small center">HDU Board v1.6 · offline · no server</p>';
+      '<p class="muted small center">HDU Board v1.7 · offline · no server</p>';
   }
 
   // ---------- Actions ----------
@@ -1376,8 +1507,34 @@
       touch(b.id); render();
       if (el.dataset.v === 'other') { var d = $('[data-f="out.detail"]'); if (d) d.focus(); }
     },
+    labTap: function (el) { var p = pb(el.dataset.bed); p.labs = cycleItem(p.labs, el.dataset.v, LAB_ST); saveBs(); render(); },
+    procTap: function (el) { var p = pb(el.dataset.bed); p.procs = cycleItem(p.procs, el.dataset.v, ['plan', 'done']); saveBs(); render(); },
+    labAdd: function (el) {
+      var id = el.dataset.bed, x = $('.lab-x[data-bed="' + id + '"]'), n = x.value.trim().slice(0, 30); if (!n) { x.focus(); return; }
+      var p = pb(id); if (!p.labs.some(function (y) { return y.n === n; })) p.labs.push({ n: n, s: 'todo', t: hhmm() }); saveBs(); render();
+    },
+    procAdd: function (el) {
+      var id = el.dataset.bed, x = $('.proc-x[data-bed="' + id + '"]'), n = x.value.trim().slice(0, 40); if (!n) { x.focus(); return; }
+      var p = pb(id); if (!p.procs.some(function (y) { return y.n === n; })) p.procs.push({ n: n, s: 'plan', t: hhmm() }); saveBs(); render();
+    },
+    ordQuick: function (el) {
+      var id = el.dataset.bed, x = $('.ord-x[data-bed="' + id + '"]');
+      x.value = el.dataset.v + (x.value.trim() ? '' : ': '); x.focus();
+    },
+    ordAdd: function (el) {
+      var id = el.dataset.bed, x = $('.ord-x[data-bed="' + id + '"]'), v = x.value.trim().replace(/:\s*$/, '').slice(0, 80); if (!v) { x.focus(); return; }
+      pb(id).orders.push({ id: uid(), t: hhmm(), x: v, d: '' }); saveBs(); render();
+    },
+    ordTick: function (el) { var o = pb(el.dataset.bed).orders.filter(function (y) { return y.id === el.dataset.id; })[0]; if (o) { o.d = o.d ? '' : hhmm(); saveBs(); render(); } },
+    ordDel: function (el) { var p = pb(el.dataset.bed); p.orders = p.orders.filter(function (y) { return y.id !== el.dataset.id; }); saveBs(); render(); },
+    careLog: function (el) { pb(el.dataset.bed).care.push({ id: uid(), t: hhmm(), x: el.dataset.v }); saveBs(); render(); toast('✓ ' + el.dataset.v + ' · ' + hhmm()); },
+    careAdd: function (el) {
+      var id = el.dataset.bed, x = $('.care-x[data-bed="' + id + '"]'), v = x.value.trim().slice(0, 60); if (!v) { x.focus(); return; }
+      pb(id).care.push({ id: uid(), t: hhmm(), x: v }); saveBs(); render();
+    },
+    careDel: function (el) { var p = pb(el.dataset.bed); p.care = p.care.filter(function (y) { return y.id !== el.dataset.id; }); saveBs(); render(); },
     pendTap: function (el) {
-      var b = curBed(); if (!b) return;
+      var b = el.dataset.bed ? S.beds[el.dataset.bed] : curBed(); if (!b) return;
       var n = el.dataset.v, x = testTask(b, n);
       if (!x) b.tasks.push({ id: uid(), cat: n === 'ECG' ? 'other' : 'img', text: n, time: '', done: false });
       else if (!x.done) x.done = true;
@@ -1439,7 +1596,13 @@
       modal({ title: esc(t('bsNewQ')), msg: t('bsNewMsg'), ok: t('bsNewShift') }).then(function (ok) {
         if (!ok) return;
         var prev = clone(S.bs);
-        myBeds().forEach(function (id) { var p = pb(id); p.tasks = []; p.io = []; p.note = ''; });
+        myBeds().forEach(function (id) {
+          var p = pb(id); p.tasks = []; p.io = []; p.note = ''; p.care = []; p.labNote = '';
+          // still-open labs, planned procedures and unfinished orders carry over
+          p.labs = p.labs.filter(function (x) { return x.s !== 'back'; });
+          p.procs = p.procs.filter(function (x) { return x.s !== 'done'; });
+          p.orders = p.orders.filter(function (x) { return !x.d; });
+        });
         S.bs.shift = autoShift();
         myBeds().forEach(function (id) { pb(id).meds.forEach(function (m) { if (m.freq) addMedDoses(id, m, false); }); });
         alerted = {}; saveBs(); render();
@@ -1453,12 +1616,31 @@
       if (!first) { toast(t('badTime')); q('md-first').focus(); return; }
       var m = { id: uid(), name: name.slice(0, 40), dose: q('md-dose').value.trim().slice(0, 25), route: q('md-route').value, freq: +q('md-freq').value,
         first: first, dil: q('md-dil').value.trim().slice(0, 40), over: q('md-over').value.trim().slice(0, 25), note: q('md-note').value.trim().slice(0, 200) };
+      var known = MED_CATS.some(function (c) { return c.m.some(function (y) { return y.toLowerCase() === m.name.toLowerCase(); }); });
+      m.cat = known ? catOfName(m.name) : (q('md-cat').value || catOfName(m.name) || 'other');
       pb(id).meds.push(m);
       var n = addMedDoses(id, m, true);
-      if (STD_MEDS.indexOf(m.name) < 0 && (S.settings.medNames || []).indexOf(m.name) < 0) {
-        S.settings.medNames = (S.settings.medNames || []).concat([m.name]).slice(-60); saveSettings();
+      if (!known) {
+        // remember your own medication names under the class you chose (names only)
+        var mc = S.settings.medCat || {}; mc[m.name] = m.cat;
+        var keys = Object.keys(mc); if (keys.length > 80) delete mc[keys[0]];
+        S.settings.medCat = mc; saveSettings();
       }
       saveBs(); render(); toast('💊 ' + m.name + ' · +' + n);
+    },
+    medCat: function (el) {
+      var id = el.dataset.bed, k = el.dataset.v, card = el.closest('.med-form');
+      card.querySelectorAll('.mc').forEach(function (b) { b.classList.toggle('on', b === el); });
+      card.querySelectorAll('.med-pick').forEach(function (d) { d.hidden = d.dataset.cat !== k; });
+      card.querySelector('.md-cat').value = k;
+      if (k === 'other') card.querySelector('.md-name').focus();
+    },
+    medPick: function (el) {
+      var card = el.closest('.med-form');
+      card.querySelectorAll('.med-pick .ichip').forEach(function (b) { b.classList.toggle('on', b === el); });
+      card.querySelector('.md-name').value = el.dataset.v;
+      card.querySelector('.md-cat').value = el.dataset.cat;
+      var d = card.querySelector('.md-dose'); if (d) d.focus();
     },
     medDel: function (el) {
       var id = el.dataset.bed, p = pb(id), mid = el.dataset.id;
@@ -1688,6 +1870,8 @@
       var cl = e.target.classList;
       if (cl && (cl.contains('bs-tt') || cl.contains('bs-tx'))) { e.preventDefault(); ACTIONS.bsTaskAdd(e.target); }
       if (cl && cl.contains('ln-dt')) { e.preventDefault(); ACTIONS.bsLineAdd(e.target); }
+      var enterMap = { 'lab-x': 'labAdd', 'proc-x': 'procAdd', 'ord-x': 'ordAdd', 'care-x': 'careAdd' };
+      Object.keys(enterMap).forEach(function (c) { if (cl && cl.contains(c)) { e.preventDefault(); ACTIONS[enterMap[c]](e.target); } });
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) { e.preventDefault(); ACTIONS.open(e.target); }
   });
