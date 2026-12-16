@@ -83,7 +83,16 @@
       autoTitle: 'Auto assignment', onDutyHint: 'Tap the nurses on this shift:', suggest: 'Suggest assignment', applyAssign: 'Apply assignment',
       loadRule: 'Load: Heavy 3 · Stable 2 · Shift out 1 · +1 on vasopressor. Pregnant staff get no isolation patients. Nearby beds are kept together where possible.',
       pregnant: 'Pregnant', noDuty: 'Choose at least one nurse on duty', unassignedWarn: 'Not assigned (no eligible nurse): {beds}',
-      loadLbl: 'load', applied: 'Assignment applied', applyQ: 'Apply this assignment?', applyMsg: 'It replaces the nurse on every occupied bed. You can still change any bed by hand.'
+      loadLbl: 'load', applied: 'Assignment applied', applyQ: 'Apply this assignment?', applyMsg: 'It replaces the nurse on every occupied bed. You can still change any bed by hand.',
+      bedside: 'Bedside', myBeds: 'My beds today', myBedsHint: 'Tap the beds you are caring for.', day: 'Day', night: 'Night',
+      bsNewShift: 'New shift', sbar: 'SBAR handover', dueNow: 'Due now and in the next hour', overdueN: '{n} overdue', nothingDue: 'Nothing due in the next hour ✓',
+      noMine: 'Choose your beds above.', bsTasks: 'Tasks', nLeft: '{n} left', taskText: 'Task', add: 'Add', badTime: 'Time? e.g. 10:00 or 1000',
+      io: 'Intake / Output', ioIn: 'In', ioOut: 'Out', balance: 'Balance', ioWhat: 'what (IVF, urine, drain)', addIn: '+ In', addOut: '+ Out', ioEntries: 'Entries ({n})',
+      bsLines: 'Lines and drains', lineName: 'Line / drain', lineDate: 'dd/mm', daysN: 'day {n}',
+      escLbl: 'Call the doctor if…', noteLbl: 'Notes for handover', personalAid: 'Personal aid only — not the official patient record.',
+      bsNewQ: 'Start a new bedside shift?', bsNewMsg: 'Clears tasks, intake/output and handover notes for your beds. Lines, dates and call-the-doctor limits stay.',
+      bsNewDone: 'New bedside shift started', undo: 'Undo', undone: 'Undone', copy: 'Copy', copied: 'Copied', close: 'Close',
+      sbarTitle: 'Bedside handover', notDone: 'Not done', callIf: 'Call doctor if'
     },
     ar: {
       appName: 'لوحة HDU', home: 'الأسرة', rounds: 'الراوند', handover: 'التسليم', settings: 'الإعدادات', lock: 'قفل',
@@ -136,7 +145,16 @@
       autoTitle: 'توزيع تلقائي', onDutyHint: 'اختر الممرضين اللي في هذا الشفت:', suggest: 'اقترح التوزيع', applyAssign: 'اعتمد التوزيع',
       loadRule: 'الحمل: ثقيلة ٣ · مستقر ٢ · خروج ١ · +١ للـ Vasopressor. الممرضة الحامل ما ينعطى لها مريض عزل. الأسرّة القريبة تنعطى لنفس الممرض قدر الإمكان.',
       pregnant: 'حامل', noDuty: 'اختر ممرض واحد على الأقل', unassignedWarn: 'ما انوزعت (ما فيه ممرض مناسب): {beds}',
-      loadLbl: 'الحمل', applied: 'تم اعتماد التوزيع', applyQ: 'تعتمد هذا التوزيع؟', applyMsg: 'يستبدل الممرض في كل الأسرّة المشغولة. وتقدر تعدّل أي سرير يدوياً بعدها.'
+      loadLbl: 'الحمل', applied: 'تم اعتماد التوزيع', applyQ: 'تعتمد هذا التوزيع؟', applyMsg: 'يستبدل الممرض في كل الأسرّة المشغولة. وتقدر تعدّل أي سرير يدوياً بعدها.',
+      bedside: 'بجانب السرير', myBeds: 'أسرّتي اليوم', myBedsHint: 'اضغط على الأسرّة اللي عندك.', day: 'صباحي', night: 'ليلي',
+      bsNewShift: 'شفت جديد', sbar: 'تسليم SBAR', dueNow: 'المستحق الحين وخلال ساعة', overdueN: '{n} متأخرة', nothingDue: 'ما فيه شي مستحق خلال ساعة ✓',
+      noMine: 'اختر أسرّتك من فوق.', bsTasks: 'المهام', nLeft: 'باقي {n}', taskText: 'المهمة', add: 'إضافة', badTime: 'الوقت؟ مثلاً 10:00 أو 1000',
+      io: 'الداخل / الخارج', ioIn: 'داخل', ioOut: 'خارج', balance: 'الفرق', ioWhat: 'وش هو (IVF، بول، درين)', addIn: '+ داخل', addOut: '+ خارج', ioEntries: 'القيود ({n})',
+      bsLines: 'الخطوط والدرينات', lineName: 'الخط / الدرين', lineDate: 'يوم/شهر', daysN: 'يوم {n}',
+      escLbl: 'اتصل بالطبيب إذا…', noteLbl: 'ملاحظات للتسليم', personalAid: 'مساعدة شخصية فقط — مو السجل الرسمي للمريض.',
+      bsNewQ: 'تبدأ شفت جديد بجانب السرير؟', bsNewMsg: 'يمسح المهام والداخل/الخارج وملاحظات التسليم لأسرّتك. الخطوط وتواريخها وحدود الاتصال بالطبيب تبقى.',
+      bsNewDone: 'بدأ شفت جديد بجانب السرير', undo: 'تراجع', undone: 'تم التراجع', copy: 'نسخ', copied: 'تم النسخ', close: 'إغلاق',
+      sbarTitle: 'تسليم بجانب السرير', notDone: 'ما خلص', callIf: 'اتصل بالطبيب إذا'
     }
   };
 
@@ -149,7 +167,7 @@
     locked: true,
     lockMode: 'enter', pinBuf: '', pinFirst: '', pinMsg: '',
     roundBed: null, skipEmpty: true,
-    lastRenderKey: '', lastActivity: Date.now(), hiddenAt: 0, persisted: null, updateReady: false, swReg: null
+    lastRenderKey: '', lastActivity: Date.now(), hiddenAt: 0, persisted: null, updateReady: false, swReg: null, bs: null
   };
 
   // ---------- Helpers ----------
@@ -400,13 +418,23 @@
     el.textContent = msg; el.className = 'show';
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.className = ''; }, 2200);
   }
+  // Toast with an Undo button (stays 7 s)
+  var undoFn = null;
+  function toastUndo(msg, fn) {
+    var el = $('#toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+    undoFn = fn;
+    el.innerHTML = esc(msg) + ' <button class="toast-undo" data-act="undo">↶ ' + esc(t('undo')) + '</button>';
+    el.className = 'show with-btn';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.className = ''; undoFn = null; }, 7000);
+  }
 
   // ---------- Routing ----------
   function parseRoute() {
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/'), v = parts[0], arg = decodeURIComponent(parts[1] || '');
     if (v === 'bed' && BEDS.indexOf(arg) >= 0) return { view: 'bed', bed: arg };
-    if (['rounds', 'handover', 'settings', 'assign'].indexOf(v) >= 0) return { view: v };
+    if (['rounds', 'handover', 'settings', 'assign', 'bedside'].indexOf(v) >= 0) return { view: v };
     return { view: 'home' };
   }
   function go(hash) { if (location.hash === hash) { S.route = parseRoute(); render(); } else location.hash = hash; }
@@ -426,6 +454,7 @@
       case 'handover': body = viewHandover(); break;
       case 'settings': body = viewSettings(); break;
       case 'assign': body = viewAssign(); break;
+      case 'bedside': body = viewBedside(); break;
       default: body = viewHome();
     }
     $('#app').innerHTML = header() + '<main class="main view-' + S.route.view + '">' + body + '</main>';
@@ -466,7 +495,7 @@
     return '<header class="top">' +
       '<div class="brand">🏥 <span>' + esc(t('appName')) + '</span></div>' +
       '<nav class="tabs">' +
-      tab('home', '#/', t('home'), '▦') + tab('rounds', '#/rounds', t('rounds'), '✓') +
+      tab('home', '#/', t('home'), '▦') + tab('bedside', '#/bedside', t('bedside'), '♥') + tab('rounds', '#/rounds', t('rounds'), '✓') +
       tab('handover', '#/handover', t('handover'), '⇄') + tab('settings', '#/settings', t('settings'), '⚙') +
       '</nav>' +
       '<div class="top-actions">' +
@@ -914,6 +943,168 @@
       (rows.length ? rows.join('') : '<p class="muted">' + esc(t('nothingSet')) + '</p>') + '</section>';
   }
 
+  // ----- Bedside (when working as the bedside nurse; personal aid, not the official record) -----
+  var QUICK = [
+    { x: 'Vitals', h: 1 }, { x: 'Vitals', h: 2 }, { x: 'Vitals', h: 4 }, { x: 'GCS/pupils', h: 1 },
+    { x: 'GRBS', h: 4 }, { x: 'GRBS', h: 6 }, { x: 'Turn', h: 2 }, { x: 'Pain', h: 4 }, { x: 'Hourly UO', h: 1 }
+  ];
+  function emptyBs() { return { mine: [], shift: '', p: {} }; }
+  function autoShift() { var m = nowMin(); return m >= 420 && m < 1140 ? 'day' : 'night'; }
+  function shiftStart() { return S.bs.shift === 'night' ? 1140 : 420; }
+  function relMin(m) { return (m - shiftStart() + 1440) % 1440; }
+  function fmtT(m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+  function parseT(s) {
+    var m = /^\s*(\d{1,2})\s*[:.]?\s*(\d{2})\s*$/.exec(s || '');
+    if (!m || +m[1] > 23 || +m[2] > 59) return '';
+    return ('0' + m[1]).slice(-2) + ':' + m[2];
+  }
+  function pb(id) { return S.bs.p[id] || (S.bs.p[id] = { tasks: [], io: [], lines: [], esc: '', note: '' }); }
+  var bsTimer = null;
+  function saveBs() { clearTimeout(bsTimer); bsTimer = setTimeout(function () { DB.put('kv', clone(S.bs), 'bedside'); }, 300); }
+  function myBeds() { return BEDS.filter(function (id) { return S.bs.mine.indexOf(id) >= 0 && occupied(S.beds[id]); }); }
+  function sortedBsTasks(id) { return pb(id).tasks.slice().sort(function (a, c) { return relMin(timeMin(a.t)) - relMin(timeMin(c.t)); }); }
+  function ioTotals(id) {
+    var i = 0, o = 0;
+    pb(id).io.forEach(function (e) { if (e.k === 'in') i += +e.ml || 0; else o += +e.ml || 0; });
+    return { i: i, o: o, b: i - o };
+  }
+  function signed(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
+  function lineDays(dt) {
+    var m = /^(\d{1,2})\/(\d{1,2})$/.exec(dt || ''); if (!m) return null;
+    var now = new Date(), d = new Date(now.getFullYear(), +m[2] - 1, +m[1]);
+    if (d > now) d.setFullYear(d.getFullYear() - 1);
+    return Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - d) / 86400000);
+  }
+  function dueList() {
+    var nowRel = relMin(nowMin()), out = [];
+    myBeds().forEach(function (id) {
+      pb(id).tasks.forEach(function (tk) {
+        if (tk.d) return;
+        var diff = relMin(timeMin(tk.t)) - nowRel;
+        if (diff <= 60) out.push({ id: id, tk: tk, diff: diff });
+      });
+    });
+    return out.sort(function (a, c) { return a.diff - c.diff; });
+  }
+  function viewBedside() {
+    var mine = myBeds(), occ = BEDS.filter(function (id) { return occupied(S.beds[id]); });
+    var h = '<section class="panel bs-top"><div class="assign-head"><h2>♥ ' + esc(t('myBeds')) + '</h2>' +
+      '<div class="seg"><button class="segb' + (S.bs.shift === 'day' ? ' sel' : '') + '" data-act="bsShift" data-v="day">☀ ' + esc(t('day')) + '</button>' +
+      '<button class="segb' + (S.bs.shift === 'night' ? ' sel' : '') + '" data-act="bsShift" data-v="night">☾ ' + esc(t('night')) + '</button></div></div>' +
+      '<p class="muted small">' + esc(t('myBedsHint')) + '</p><div class="inf-chips">' +
+      (occ.length ? occ.map(function (id) {
+        var b = S.beds[id];
+        return '<button class="ichip bs-chip s-' + b.status + (S.bs.mine.indexOf(id) >= 0 ? ' on' : '') + '" data-act="bsMine" data-bed="' + esc(id) + '">' + bid(id) +
+          (b.diagnosis ? ' <span class="bs-chip-dx">' + esc(b.diagnosis.slice(0, 22)) + '</span>' : '') + '</button>';
+      }).join('') : '<p class="muted">' + esc(t('noBeds')) + '</p>') + '</div>' +
+      '<div class="bs-actions"><button class="btn" data-act="bsNew">🔄 ' + esc(t('bsNewShift')) + '</button>' +
+      '<button class="btn btn-primary" data-act="sbar"' + (mine.length ? '' : ' disabled') + '>📋 ' + esc(t('sbar')) + '</button></div>' +
+      '<p class="muted small">ⓘ ' + esc(t('personalAid')) + '</p></section>';
+    if (!mine.length) return h + '<p class="muted center">' + esc(t('noMine')) + '</p>';
+    var due = dueList(), od = due.filter(function (d) { return d.diff < 0; }).length;
+    h += '<section class="panel bs-due"><h2>⏰ ' + esc(t('dueNow')) + (od ? ' <span class="pill p-od">' + esc(t('overdueN', { n: od })) + '</span>' : '') + '</h2>' +
+      (due.length ? '<ul class="bs-tasks">' + due.map(function (d) {
+        return '<li class="' + (d.diff < 0 ? 'od' : d.diff <= 30 ? 'soon' : '') + '"><button class="tick" data-act="bsTick" data-bed="' + esc(d.id) + '" data-id="' + d.tk.id + '" aria-label="done"></button>' +
+          bid(d.id) + ' <b dir="ltr">' + esc(d.tk.t) + '</b> <span class="ttext">' + esc(d.tk.x) + '</span></li>';
+      }).join('') + '</ul>' : '<p class="muted">' + esc(t('nothingDue')) + '</p>') + '</section>';
+    return h + mine.map(bsCard).join('');
+  }
+  function bsCard(id) {
+    var b = S.beds[id], p = pb(id), tasks = sortedBsTasks(id), left = tasks.filter(function (x) { return !x.d; }).length;
+    var nowRel = relMin(nowMin()), tot = ioTotals(id);
+    var h = '<section class="panel bs-card s-' + b.status + '"><div class="bs-head"><div><a class="bs-bid" href="#/bed/' + encodeURIComponent(id) + '">' + bid(id) + '</a>' +
+      (b.nurse ? ' <span class="nurse">👤 ' + esc(b.nurse) + '</span>' : '') + '</div><div class="seg">' +
+      ['red', 'yellow', 'green'].map(function (s) {
+        return '<button class="stb stb-' + s + ' bs-prio' + (b.status === s ? ' sel' : '') + '" data-act="bsPrio" data-bed="' + esc(id) + '" data-v="' + s + '">' + esc(t(s)) + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="chips">' + chips(b) + '</div>' +
+      (b.diagnosis ? '<div class="dx"><b>' + esc(b.diagnosis) + '</b></div>' : '') +
+      (b.handover ? '<details class="bs-plan"><summary>' + esc(t('notes')) + '</summary><div dir="auto" class="ho-notes">' + esc(b.handover) + '</div></details>' : '');
+    // Tasks
+    h += '<h3>✓ ' + esc(t('bsTasks')) + ' <span class="muted small">· ' + esc(t('nLeft', { n: left })) + '</span></h3>' +
+      '<div class="inf-chips bs-quick">' + QUICK.map(function (q, i) {
+        return '<button class="fchip" data-act="bsQuick" data-bed="' + esc(id) + '" data-i="' + i + '" dir="ltr">' + esc(q.x) + ' q' + q.h + 'h</button>';
+      }).join('') + '</div>' +
+      '<div class="task-add bs-add"><input class="bs-tt" data-bed="' + esc(id) + '" type="text" inputmode="numeric" placeholder="10:00" maxlength="5" dir="ltr">' +
+      '<input class="bs-tx" data-bed="' + esc(id) + '" type="text" dir="auto" maxlength="60" placeholder="' + esc(t('taskText')) + '" autocomplete="off">' +
+      '<button class="btn btn-primary" data-act="bsTaskAdd" data-bed="' + esc(id) + '">+ ' + esc(t('add')) + '</button></div>' +
+      (tasks.length ? '<ul class="bs-tasks">' + tasks.map(function (tk) {
+        var diff = relMin(timeMin(tk.t)) - nowRel;
+        var cls = tk.d ? 'done' : diff < 0 ? 'od' : diff <= 30 ? 'soon' : '';
+        return '<li class="' + cls + '"><button class="tick' + (tk.d ? ' on' : '') + '" data-act="bsTick" data-bed="' + esc(id) + '" data-id="' + tk.id + '" aria-label="done">' + (tk.d ? '✓' : '') + '</button>' +
+          '<b dir="ltr">' + esc(tk.t) + '</b> <span class="ttext">' + esc(tk.x) + '</span>' +
+          (tk.d ? ' <span class="muted small" dir="ltr">(' + esc(tk.d) + ')</span>' : '') +
+          '<button class="x-del" data-act="bsTaskDel" data-bed="' + esc(id) + '" data-id="' + tk.id + '" aria-label="' + esc(t('remove')) + '">✕</button></li>';
+      }).join('') + '</ul>' : '');
+    // Intake / output
+    h += '<h3>💧 ' + esc(t('io')) + '</h3><div class="io-tot"><span>' + esc(t('ioIn')) + ' <b>' + tot.i + '</b> ml</span><span>' + esc(t('ioOut')) + ' <b>' + tot.o + '</b> ml</span>' +
+      '<span class="' + (tot.b < 0 ? 'neg' : 'pos') + '">' + esc(t('balance')) + ' <b dir="ltr">' + signed(tot.b) + '</b> ml</span></div>' +
+      '<div class="task-add bs-add"><input class="io-ml" data-bed="' + esc(id) + '" type="number" inputmode="numeric" min="0" placeholder="ml">' +
+      '<input class="io-x" data-bed="' + esc(id) + '" type="text" dir="auto" maxlength="30" placeholder="' + esc(t('ioWhat')) + '" autocomplete="off">' +
+      '<button class="btn" data-act="bsIo" data-bed="' + esc(id) + '" data-v="in">' + esc(t('addIn')) + '</button>' +
+      '<button class="btn" data-act="bsIo" data-bed="' + esc(id) + '" data-v="out">' + esc(t('addOut')) + '</button></div>' +
+      (p.io.length ? '<details class="io-list"><summary>' + esc(t('ioEntries', { n: p.io.length })) + '</summary><ul>' + p.io.map(function (e) {
+        return '<li><b dir="ltr">' + esc(e.t) + '</b> ' + (e.k === 'in' ? '⬇ ' + esc(t('ioIn')) : '⬆ ' + esc(t('ioOut'))) + ' <b dir="ltr">' + esc(e.ml) + ' ml</b> <span class="ttext">' + esc(e.x) + '</span>' +
+          '<button class="x-del" data-act="bsIoDel" data-bed="' + esc(id) + '" data-id="' + e.id + '" aria-label="' + esc(t('remove')) + '">✕</button></li>';
+      }).join('') + '</ul></details>' : '');
+    // Lines and drains
+    h += '<h3>🩺 ' + esc(t('bsLines')) + '</h3>' +
+      (p.lines.length ? '<ul class="bs-lines">' + p.lines.map(function (l) {
+        var dd = lineDays(l.dt);
+        return '<li><span class="ttext">' + esc(l.x) + '</span> <span dir="ltr">' + esc(l.dt) + '</span>' + (dd !== null ? ' <span class="pill">' + esc(t('daysN', { n: dd })) + '</span>' : '') +
+          '<button class="x-del" data-act="bsLineDel" data-bed="' + esc(id) + '" data-id="' + l.id + '" aria-label="' + esc(t('remove')) + '">✕</button></li>';
+      }).join('') + '</ul>' : '') +
+      '<div class="task-add bs-add"><input class="ln-x" data-bed="' + esc(id) + '" type="text" dir="auto" maxlength="40" placeholder="' + esc(t('lineName')) + '" autocomplete="off">' +
+      '<input class="ln-dt" data-bed="' + esc(id) + '" type="text" inputmode="numeric" maxlength="5" placeholder="' + esc(t('lineDate')) + '" dir="ltr">' +
+      '<button class="btn" data-act="bsLineAdd" data-bed="' + esc(id) + '">+ ' + esc(t('add')) + '</button></div>';
+    // Escalation + notes
+    h += '<div class="two bs-notes"><label class="fld"><span>📞 ' + esc(t('escLbl')) + '</span><textarea dir="auto" rows="2" data-bs="esc" data-bed="' + esc(id) + '">' + esc(p.esc) + '</textarea></label>' +
+      '<label class="fld"><span>📝 ' + esc(t('noteLbl')) + '</span><textarea dir="auto" rows="2" data-bs="note" data-bed="' + esc(id) + '">' + esc(p.note) + '</textarea></label></div>';
+    return h + '</section>';
+  }
+  function sbarText() {
+    var d = new Date();
+    var out = ['HDU · ' + t('sbarTitle') + ' · ' + t(S.bs.shift) + ' · ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(), ''];
+    myBeds().forEach(function (id) {
+      var b = S.beds[id], p = pb(id), tot = ioTotals(id), A = [], R = [];
+      out.push('■ ' + id + ' · ' + t(b.status) + (b.dnr ? ' · DNR' : ''));
+      out.push('S: ' + (p.note || '—'));
+      out.push('B: ' + (b.diagnosis || '—'));
+      A.push('O₂: ' + (b.o2.type ? t('o2_' + b.o2.type) + (b.o2.detail ? ' ' + b.o2.detail : '') : 'RA'));
+      if (b.infusions.length) A.push(t('infusions') + ': ' + b.infusions.map(function (i) { return i.name + (i.rate ? ' ' + i.rate : ''); }).join(', '));
+      if (b.npo) A.push('NPO');
+      if (b.iso.length) A.push(t('isoShort') + ': ' + b.iso.map(function (x) { return t(x); }).join('+'));
+      if (p.io.length) A.push('I/O: ' + t('ioIn') + ' ' + tot.i + ' / ' + t('ioOut') + ' ' + tot.o + ' / ' + t('balance') + ' ' + signed(tot.b) + ' ml');
+      var ln = p.lines.map(function (l) { var dd = lineDays(l.dt); return l.x + (l.dt ? ' (' + l.dt + (dd !== null ? ', ' + t('daysN', { n: dd }) : '') + ')' : ''); })
+        .concat(LINES.filter(function (l) { return b.lines[l].on; }).map(function (l) { return t(l) + (b.lines[l].detail ? ' (' + b.lines[l].detail + ')' : ''); }));
+      if (ln.length) A.push(t('bsLines') + ': ' + ln.join(', '));
+      out.push('A: ' + A.join(' | '));
+      if (p.esc) R.push(t('callIf') + ': ' + p.esc);
+      var groups = [], byText = {};
+      sortedBsTasks(id).filter(function (x) { return !x.d; }).forEach(function (x) {
+        if (!byText[x.x]) { byText[x.x] = []; groups.push(x.x); }
+        byText[x.x].push(x.t);
+      });
+      var nd = groups.map(function (g) {
+        var ts = byText[g];
+        return ts.length > 2 ? g + ' ×' + ts.length + ' (' + ts[0] + '–' + ts[ts.length - 1] + ')' : ts.map(function (tm) { return tm + ' ' + g; }).join(', ');
+      });
+      if (nd.length) R.push(t('notDone') + ': ' + nd.join(', '));
+      var pt = pendingTests(b); if (pt.length) R.push('⏳ ' + pt.join(', '));
+      out.push('R: ' + (R.length ? R.join(' | ') : '—'));
+      out.push('');
+    });
+    return out.join('\n');
+  }
+  function showSbar() {
+    closeModal(false);
+    $('#modal-root').innerHTML = '<div class="modal-bg"><div class="modal sbar" role="dialog" aria-modal="true"><h3>📋 ' + esc(t('sbar')) + '</h3>' +
+      '<pre id="sbarText" dir="auto">' + esc(sbarText()) + '</pre><div class="modal-btns">' +
+      '<button class="btn" data-m="0">' + esc(t('close')) + '</button>' +
+      '<button class="btn" data-act="sbarPrint">🖨 ' + esc(t('print')) + '</button>' +
+      '<button class="btn btn-primary" data-act="sbarCopy">⧉ ' + esc(t('copy')) + '</button></div></div></div>';
+  }
+
   // ----- Settings -----
   function viewSettings() {
     var custom = (S.settings.customInfusions || []);
@@ -938,7 +1129,7 @@
       '<textarea id="importText" class="import-text" dir="ltr" rows="3" placeholder="' + esc(t('importPh')) + '"></textarea>' +
       '<button class="btn" data-act="importPaste">' + esc(t('importPaste')) + '</button></section>' +
       '<section class="panel danger-zone"><button class="btn btn-danger" data-act="eraseAll">⚠️ ' + esc(t('eraseAll')) + '</button></section>' +
-      '<p class="muted small center">HDU Board v1.4 · offline · no server</p>';
+      '<p class="muted small center">HDU Board v1.5 · offline · no server</p>';
   }
 
   // ---------- Actions ----------
@@ -948,10 +1139,21 @@
     return modal({ title: esc(t('clearBedQ', { bed: '§' })).replace('§', bid(id)), msg: t('clearBedMsg'), ok: t('clearConfirm'), danger: true }).then(function (ok) {
       if (!ok) return false;
       var nurse = S.beds[id].nurse; // shift assignment, not patient data
+      var prevBed = clone(S.beds[id]), prevBs = S.bs.p[id] ? clone(S.bs.p[id]) : null, wasMine = S.bs.mine.indexOf(id) >= 0;
       S.beds[id] = emptyBed(id);
       S.beds[id].nurse = nurse;
+      delete S.bs.p[id]; S.bs.mine = S.bs.mine.filter(function (x) { return x !== id; }); saveBs();
       touch(id);
-      return flush().then(function () { toast(t('cleared') + ' — ' + id); render(); return true; });
+      return flush().then(function () {
+        render();
+        toastUndo(t('cleared') + ' — ' + id, function () {
+          S.beds[id] = prevBed; touch(id);
+          if (prevBs) S.bs.p[id] = prevBs;
+          if (wasMine && S.bs.mine.indexOf(id) < 0) S.bs.mine.push(id);
+          saveBs(); flush().then(render);
+        });
+        return true;
+      });
     });
   }
   function newShift() {
@@ -1069,6 +1271,84 @@
       else b.tasks = b.tasks.filter(function (y) { return y !== x; });
       touch(b.id); render();
     },
+    undo: function () { var f = undoFn; undoFn = null; var el = $('#toast'); if (el) el.className = ''; if (f) { f(); toast(t('undone')); } },
+    bsShift: function (el) { S.bs.shift = el.dataset.v; saveBs(); render(); },
+    bsMine: function (el) {
+      var id = el.dataset.bed;
+      S.bs.mine = S.bs.mine.indexOf(id) >= 0 ? S.bs.mine.filter(function (x) { return x !== id; }) : S.bs.mine.concat([id]);
+      saveBs(); render();
+    },
+    bsPrio: function (el) {
+      var b = S.beds[el.dataset.bed]; if (!b || b.status === el.dataset.v) return;
+      b.status = el.dataset.v; touch(b.id); render();
+    },
+    bsQuick: function (el) {
+      var id = el.dataset.bed, q = QUICK[+el.dataset.i], p = pb(id), start = shiftStart(), nowRel = relMin(nowMin()), added = 0;
+      var label = q.x + ' q' + q.h + 'h';
+      for (var k = 0; k * q.h * 60 < 720; k++) {
+        var rel = k * q.h * 60, tm = fmtT(start + rel);
+        if (rel < nowRel - 15) continue;
+        if (p.tasks.some(function (x) { return x.t === tm && x.x === label; })) continue;
+        p.tasks.push({ id: uid(), t: tm, x: label, d: '' }); added++;
+      }
+      saveBs(); render(); toast('+' + added + ' · ' + label);
+    },
+    bsTaskAdd: function (el) {
+      var id = el.dataset.bed, tt = $('.bs-tt[data-bed="' + id + '"]'), tx = $('.bs-tx[data-bed="' + id + '"]');
+      var tm = parseT(tt.value), x = tx.value.trim();
+      if (!tm) { toast(t('badTime')); tt.focus(); return; }
+      if (!x) { tx.focus(); return; }
+      pb(id).tasks.push({ id: uid(), t: tm, x: x, d: '' }); saveBs(); render();
+      var nt = $('.bs-tt[data-bed="' + id + '"]'); if (nt) nt.focus();
+    },
+    bsTick: function (el) {
+      var tk = pb(el.dataset.bed).tasks.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!tk) return;
+      tk.d = tk.d ? '' : hhmm(); saveBs(); render();
+    },
+    bsTaskDel: function (el) { var p = pb(el.dataset.bed); p.tasks = p.tasks.filter(function (x) { return x.id !== el.dataset.id; }); saveBs(); render(); },
+    bsIo: function (el) {
+      var id = el.dataset.bed, mlEl = $('.io-ml[data-bed="' + id + '"]'), xEl = $('.io-x[data-bed="' + id + '"]');
+      var ml = Math.round(+mlEl.value);
+      if (!(ml > 0)) { mlEl.focus(); return; }
+      pb(id).io.push({ id: uid(), t: hhmm(), k: el.dataset.v, ml: ml, x: xEl.value.trim().slice(0, 30) }); saveBs(); render();
+    },
+    bsIoDel: function (el) { var p = pb(el.dataset.bed); p.io = p.io.filter(function (x) { return x.id !== el.dataset.id; }); saveBs(); render(); },
+    bsLineAdd: function (el) {
+      var id = el.dataset.bed, xEl = $('.ln-x[data-bed="' + id + '"]'), dEl = $('.ln-dt[data-bed="' + id + '"]');
+      var x = xEl.value.trim(), m = /^(\d{1,2})[\/.\-](\d{1,2})$/.exec(dEl.value.trim());
+      if (!x) { xEl.focus(); return; }
+      var dt = m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12 ? ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2) : '';
+      if (dEl.value.trim() && !dt) { dEl.focus(); return; }
+      pb(id).lines.push({ id: uid(), x: x.slice(0, 40), dt: dt }); saveBs(); render();
+    },
+    bsLineDel: function (el) { var p = pb(el.dataset.bed); p.lines = p.lines.filter(function (x) { return x.id !== el.dataset.id; }); saveBs(); render(); },
+    bsNew: function () {
+      modal({ title: esc(t('bsNewQ')), msg: t('bsNewMsg'), ok: t('bsNewShift') }).then(function (ok) {
+        if (!ok) return;
+        var prev = clone(S.bs);
+        myBeds().forEach(function (id) { var p = pb(id); p.tasks = []; p.io = []; p.note = ''; });
+        S.bs.shift = autoShift(); saveBs(); render();
+        toastUndo(t('bsNewDone'), function () { S.bs = prev; saveBs(); render(); });
+      });
+    },
+    sbar: function () { if (myBeds().length) showSbar(); },
+    sbarCopy: function () {
+      var txt = sbarText();
+      var fallback = function () {
+        var pre = $('#sbarText'); if (!pre) return;
+        var r = document.createRange(); r.selectNodeContents(pre); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        try { document.execCommand('copy'); toast(t('copied')); } catch (e) {}
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast(t('copied')); }, fallback);
+      else fallback();
+    },
+    sbarPrint: function () {
+      document.body.classList.add('printing-sbar');
+      var done = function () { document.body.classList.remove('printing-sbar'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      window.print();
+      setTimeout(done, 1500);
+    },
     staffPreg: function (el) {
       var info = S.settings.staffInfo = S.settings.staffInfo || {}, n = el.dataset.v;
       info[n] = Object.assign({}, info[n], { preg: !isPreg(n) });
@@ -1166,6 +1446,7 @@
       S.settings = { lang: lang, pinHash: null, salt: null, customInfusions: [], staff: [], autoLockMin: 5, failCount: 0, waitUntil: 0 };
       BEDS.forEach(function (id) { S.beds[id] = emptyBed(id); });
       saveSettings();
+      S.bs = emptyBs(); S.bs.shift = autoShift();
       S.locked = true; S.lockMode = 'set1'; S.pinBuf = ''; S.pinMsg = '';
       location.hash = '#/';
       render();
@@ -1241,6 +1522,9 @@
   });
 
   document.addEventListener('input', function (e) {
+    if (e.target.dataset && e.target.dataset.bs && e.target.dataset.bed) {
+      pb(e.target.dataset.bed)[e.target.dataset.bs] = e.target.value.slice(0, 1000); saveBs(); return;
+    }
     var el = e.target, b = curBed();
     if (!b || !el.dataset || !el.dataset.f) return;
     setPath(b, el.dataset.f, el.value);
@@ -1258,6 +1542,9 @@
       if (e.target.id === 'tText') { e.preventDefault(); ACTIONS.taskAdd(); }
       if (e.target.id === 'otherInf') { e.preventDefault(); ACTIONS.infOther(); }
       if (e.target.id === 'staffName') { e.preventDefault(); ACTIONS.staffAdd(); }
+      var cl = e.target.classList;
+      if (cl && (cl.contains('bs-tt') || cl.contains('bs-tx'))) { e.preventDefault(); ACTIONS.bsTaskAdd(e.target); }
+      if (cl && cl.contains('ln-dt')) { e.preventDefault(); ACTIONS.bsLineAdd(e.target); }
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) { e.preventDefault(); ACTIONS.open(e.target); }
   });
@@ -1283,7 +1570,7 @@
       S.changingPin = false; S.lockMode = 'enter'; S.pinBuf = ''; S.pinMsg = ''; renderLock();
     }
     // refresh overdue markers on the board every minute (only when not typing)
-    if (!S.locked && (S.route.view === 'home' || S.route.view === 'handover') && !modalResolve) {
+    if (!S.locked && (S.route.view === 'home' || S.route.view === 'handover' || S.route.view === 'bedside') && !modalResolve) {
       var a = document.activeElement;
       if (!a || ['INPUT', 'TEXTAREA', 'SELECT'].indexOf(a.tagName) < 0) render();
     }
@@ -1296,9 +1583,11 @@
       return;
     }
     DB.open().then(function () {
-      return Promise.all([DB.get('kv', 'settings'), DB.all('beds')]);
+      return Promise.all([DB.get('kv', 'settings'), DB.all('beds'), DB.get('kv', 'bedside')]);
     }).then(function (r) {
       if (r[0]) S.settings = Object.assign(S.settings, r[0]);
+      S.bs = Object.assign(emptyBs(), r[2] || {});
+      if (!S.bs.shift) S.bs.shift = autoShift();
       var stored = {};
       (r[1] || []).forEach(function (b) { stored[b.id] = b; });
       BEDS.forEach(function (id) { S.beds[id] = normalizeBed(id, stored[id]); });

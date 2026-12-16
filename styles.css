@@ -345,3 +345,53 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
 .pbed.s-red { border-color: #dc2626; background: #fef2f2; } .pbed.s-yellow { border-color: #eab308; background: #fefce8; } .pbed.s-green { border-color: #16a34a; background: #f0fdf4; }
 .pload { font-weight: 700; color: #334155; white-space: nowrap; }
 .warn { color: #b45309; font-weight: 700; }
+
+/* ----- Toast with Undo ----- */
+#toast.with-btn { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
+.toast-undo { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 0; background: #fde68a; color: #78350f; font-weight: 800; }
+
+/* ----- Bedside ----- */
+.bs-chip { min-height: 48px; }
+.bs-chip .bs-chip-dx { font-weight: 500; font-size: 12px; opacity: .8; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.bs-chip.s-red { border-color: var(--red); } .bs-chip.s-yellow { border-color: var(--yellow); } .bs-chip.s-green { border-color: var(--green); }
+.bs-chip.on { background: #0f5f6e; border-color: #0f5f6e; color: #fff; }
+.bs-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.bs-actions .btn { min-height: 52px; font-size: 17px; }
+.bs-actions .btn[disabled] { opacity: .45; }
+.pill.p-od { background: #dc2626; color: #fff; }
+.bs-tasks { list-style: none; padding: 0; margin: 8px 0; }
+.bs-tasks li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 8px; border-radius: 10px; border-bottom: 1px solid var(--line); }
+.bs-tasks li.od { background: #fee2e2; }
+.bs-tasks li.soon { background: #fef3c7; }
+.bs-tasks li.done { opacity: .55; text-decoration: line-through; }
+.bs-tasks .ttext { flex: 1; unicode-bidi: plaintext; }
+.tick { width: 40px; height: 40px; min-width: 40px; border-radius: 10px; border: 2px solid #94a3b8; background: #fff; font-weight: 900; color: #fff; }
+.tick.on { background: #16a34a; border-color: #16a34a; }
+.x-del { min-width: 40px; min-height: 40px; border: 0; background: transparent; color: #94a3b8; font-size: 18px; margin-inline-start: auto; }
+.bs-card { border-inline-start: 8px solid #c9d0d7; }
+.bs-card.s-red { border-inline-start-color: var(--red); } .bs-card.s-yellow { border-inline-start-color: var(--yellow); } .bs-card.s-green { border-inline-start-color: var(--green); }
+.bs-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.bs-bid { font-size: 26px; font-weight: 800; text-decoration: none; color: inherit; }
+.bs-prio { min-height: 44px; padding: 6px 14px; }
+.bs-card h3 { margin: 16px 0 6px; }
+.bs-quick .fchip { min-height: 44px; }
+.bs-add { flex-wrap: wrap; }
+.bs-add .bs-tt, .bs-add .ln-dt { width: 90px; flex: 0 0 90px; }
+.bs-add .io-ml { width: 100px; flex: 0 0 100px; }
+.bs-add .bs-tx, .bs-add .io-x, .bs-add .ln-x { flex: 1 1 160px; }
+.io-tot { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.io-tot span { padding: 8px 12px; border-radius: 10px; background: #f1f5f9; }
+.io-tot .pos b { color: #166534; } .io-tot .neg b { color: #b91c1c; }
+.io-list ul, .bs-lines { list-style: none; padding: 0; margin: 6px 0; }
+.io-list li, .bs-lines li { display: flex; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px dashed var(--line); }
+.io-list summary, .bs-plan summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.bs-notes textarea { width: 100%; box-sizing: border-box; min-height: 64px; border: 1px solid #c9d0d7; border-radius: 10px; padding: 10px; font: inherit; }
+.modal.sbar { max-width: 760px; width: 94vw; }
+#sbarText { white-space: pre-wrap; max-height: 60vh; overflow: auto; background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: 14px/1.5 ui-monospace, Menlo, monospace; unicode-bidi: plaintext; }
+@media print {
+  body.printing-sbar #app { display: none !important; }
+  body.printing-sbar .modal-bg { display: block !important; position: static; background: none; }
+  body.printing-sbar .modal { box-shadow: none; max-width: none; width: auto; }
+  body.printing-sbar .modal-btns, body.printing-sbar .modal h3 { display: none; }
+  body.printing-sbar #sbarText { max-height: none; overflow: visible; border: 0; background: none; }
+}
