@@ -395,3 +395,35 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; color:
   body.printing-sbar .modal-btns, body.printing-sbar .modal h3 { display: none; }
   body.printing-sbar #sbarText { max-height: none; overflow: visible; border: 0; background: none; }
 }
+
+/* ----- Medications ----- */
+.bs-meds { list-style: none; padding: 0; margin: 6px 0; }
+.bs-meds li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; background: #f8fafc; }
+.med-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.med-main b[dir="ltr"] { font-size: 17px; }
+.med-how, .med-note { margin-top: 4px; font-size: 14px; unicode-bidi: plaintext; }
+.med-note { color: #92400e; background: #fef3c7; border-radius: 8px; padding: 4px 8px; }
+.med-how-inline, .med-note-inline { display: block; font-size: 13px; margin-top: 2px; unicode-bidi: plaintext; }
+.med-note-inline { color: #92400e; }
+.med-form { border: 1px dashed #94a3b8; border-radius: 12px; padding: 4px 12px 12px; margin: 6px 0; }
+.med-form summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; color: #0f5f6e; cursor: pointer; }
+.med-grid { display: grid; grid-template-columns: 2fr 1.3fr 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+.med-grid input, .med-grid select, .med-grid textarea { min-height: 48px; box-sizing: border-box; width: 100%; border: 1px solid #c9d0d7; border-radius: 10px; padding: 8px 10px; font: inherit; background: #fff; }
+.med-grid .md-first-l { display: flex; flex-direction: column; gap: 2px; }
+.med-grid .md-dil, .med-grid .md-over { grid-column: span 2; }
+.med-grid .md-first-l { grid-column: span 1; }
+.med-grid .md-dil { grid-column: span 2; }
+.med-grid .md-note { grid-column: 1 / -1; min-height: 60px; }
+@media (max-width: 700px) { .med-grid { grid-template-columns: 1fr 1fr; } .med-grid .md-dil, .med-grid .md-over { grid-column: 1 / -1; } }
+
+/* ----- Reminder banner ----- */
+#remind { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; width: min(560px, 94vw); background: #7c2d12; color: #fff;
+  border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 17px; animation: rmPulse 1.2s ease-in-out 3; }
+#remind .rm-title { font-weight: 900; font-size: 20px; margin-bottom: 6px; }
+#remind > div { margin-bottom: 4px; }
+#remind .med-how-inline, #remind .med-note-inline { color: #fde68a; }
+#remind .rm-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+#remind .btn { min-height: 46px; }
+@keyframes rmPulse { 50% { box-shadow: 0 0 0 8px rgba(251,146,60,.6); } }
+@media print { #remind { display: none; } }
+#remind .btn:not(.btn-primary) { color: #1f2937; background: #fff; min-width: 52px; font-weight: 900; }

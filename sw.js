@@ -1,5 +1,5 @@
 /* Offline cache for HDU Board. Only the app's own files are cached; no patient data ever goes here. */
-var CACHE = 'hdu-board-v6';
+var CACHE = 'hdu-board-v7';
 var FILES = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 

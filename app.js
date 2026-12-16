@@ -90,9 +90,12 @@
       io: 'Intake / Output', ioIn: 'In', ioOut: 'Out', balance: 'Balance', ioWhat: 'what (IVF, urine, drain)', addIn: '+ In', addOut: '+ Out', ioEntries: 'Entries ({n})',
       bsLines: 'Lines and drains', lineName: 'Line / drain', lineDate: 'dd/mm', daysN: 'day {n}',
       escLbl: 'Call the doctor if…', noteLbl: 'Notes for handover', personalAid: 'Personal aid only — not the official patient record.',
-      bsNewQ: 'Start a new bedside shift?', bsNewMsg: 'Clears tasks, intake/output and handover notes for your beds. Lines, dates and call-the-doctor limits stay.',
+      bsNewQ: 'Start a new bedside shift?', bsNewMsg: 'Clears tasks, intake/output and handover notes for your beds. Medications (with new dose times), lines and call-the-doctor limits stay.',
       bsNewDone: 'New bedside shift started', undo: 'Undo', undone: 'Undone', copy: 'Copy', copied: 'Copied', close: 'Close',
-      sbarTitle: 'Bedside handover', notDone: 'Not done', callIf: 'Call doctor if'
+      sbarTitle: 'Bedside handover', notDone: 'Not done', callIf: 'Call doctor if',
+      meds: 'Medications', medName: 'Medication', medDose: 'Dose / route', medFirst: 'First dose', freqOnce: 'Once',
+      medHint: 'Doses for this shift are added to the tasks and reminders automatically.', medFrom: 'from', nextDose: 'next',
+      remindTitle: 'Due now', show: 'Show', remindNote: 'Reminders sound only while the app is open on screen.', medDil: 'Dilution (e.g. 100 ml NS)', medOver: 'Over (e.g. 30 min)', medNote: 'Titration / hold / if dose increases…', medAdd: 'Add medication', remindLocked: 'A dose or task is due — unlock to see it'
     },
     ar: {
       appName: 'لوحة HDU', home: 'الأسرة', rounds: 'الراوند', handover: 'التسليم', settings: 'الإعدادات', lock: 'قفل',
@@ -152,9 +155,12 @@
       io: 'الداخل / الخارج', ioIn: 'داخل', ioOut: 'خارج', balance: 'الفرق', ioWhat: 'وش هو (IVF، بول، درين)', addIn: '+ داخل', addOut: '+ خارج', ioEntries: 'القيود ({n})',
       bsLines: 'الخطوط والدرينات', lineName: 'الخط / الدرين', lineDate: 'يوم/شهر', daysN: 'يوم {n}',
       escLbl: 'اتصل بالطبيب إذا…', noteLbl: 'ملاحظات للتسليم', personalAid: 'مساعدة شخصية فقط — مو السجل الرسمي للمريض.',
-      bsNewQ: 'تبدأ شفت جديد بجانب السرير؟', bsNewMsg: 'يمسح المهام والداخل/الخارج وملاحظات التسليم لأسرّتك. الخطوط وتواريخها وحدود الاتصال بالطبيب تبقى.',
+      bsNewQ: 'تبدأ شفت جديد بجانب السرير؟', bsNewMsg: 'يمسح المهام والداخل/الخارج وملاحظات التسليم لأسرّتك. الأدوية (بأوقات جرعات جديدة) والخطوط وحدود الاتصال بالطبيب تبقى.',
       bsNewDone: 'بدأ شفت جديد بجانب السرير', undo: 'تراجع', undone: 'تم التراجع', copy: 'نسخ', copied: 'تم النسخ', close: 'إغلاق',
-      sbarTitle: 'تسليم بجانب السرير', notDone: 'ما خلص', callIf: 'اتصل بالطبيب إذا'
+      sbarTitle: 'تسليم بجانب السرير', notDone: 'ما خلص', callIf: 'اتصل بالطبيب إذا',
+      meds: 'الأدوية', medName: 'الدواء', medDose: 'الجرعة / الطريقة', medFirst: 'أول جرعة', freqOnce: 'مرة وحدة',
+      medHint: 'جرعات هذا الشفت تنضاف للمهام والتذكير تلقائياً.', medFrom: 'من', nextDose: 'الجاية',
+      remindTitle: 'حان الوقت', show: 'عرض', remindNote: 'التذكير يرن بس والتطبيق مفتوح على الشاشة.', medDil: 'التخفيف (مثلاً 100 ml NS)', medOver: 'المدة (مثلاً 30 دقيقة)', medNote: 'التعديل / متى يوقف / إذا زادت الجرعة…', medAdd: 'إضافة دواء', remindLocked: 'فيه جرعة أو مهمة حان وقتها — افتح القفل'
     }
   };
 
@@ -380,6 +386,8 @@
     S.locked = false; S.pinBuf = ''; S.pinFirst = ''; S.pinMsg = ''; S.lastActivity = Date.now();
     S.lastRenderKey = '';
     render();
+    var rm = $('#remind'); if (rm && rm.classList.contains('rm-locked')) rm.remove();
+    checkReminders();
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().then(function (p) { S.persisted = p; }).catch(function () {});
     }
@@ -958,7 +966,50 @@
     if (!m || +m[1] > 23 || +m[2] > 59) return '';
     return ('0' + m[1]).slice(-2) + ':' + m[2];
   }
-  function pb(id) { return S.bs.p[id] || (S.bs.p[id] = { tasks: [], io: [], lines: [], esc: '', note: '' }); }
+  function pb(id) {
+    var p = S.bs.p[id] || (S.bs.p[id] = { tasks: [], io: [], lines: [], esc: '', note: '' });
+    if (!p.meds) p.meds = [];
+    return p;
+  }
+  // Medications: each dose in this shift becomes a task linked by med id
+  var ROUTES = ['IV', 'PO', 'NG', 'SC', 'IM', 'Neb', 'PR', 'Topical'];
+  var FREQS = [0, 1, 2, 4, 6, 8, 12, 24];
+  var STD_MEDS = ['Vancomycin', 'Piperacillin-Tazobactam', 'Meropenem', 'Ceftriaxone', 'Cefazolin', 'Metronidazole', 'Ampicillin', 'Azithromycin',
+    'Fluconazole', 'Acyclovir', 'Pantoprazole', 'Omeprazole', 'Paracetamol', 'Enoxaparin', 'Heparin', 'Insulin', 'Furosemide', 'Potassium chloride',
+    'Magnesium sulfate', 'Calcium gluconate', 'Ondansetron', 'Metoclopramide', 'Levetiracetam', 'Phenytoin', 'Morphine', 'Fentanyl', 'Tramadol',
+    'Hydrocortisone', 'Dexamethasone', 'Methylprednisolone', 'Amiodarone', 'Albumin', 'Salbutamol', 'Ipratropium', 'Lactulose', 'Nimodipine', 'Mannitol'];
+  function medDl() {
+    var all = STD_MEDS.concat((S.settings.medNames || []).filter(function (n) { return STD_MEDS.indexOf(n) < 0; }));
+    return '<datalist id="medDl">' + all.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
+  }
+  function medLabel(m) { return m.name + (m.dose ? ' ' + m.dose : '') + (m.route ? ' ' + m.route : ''); }
+  function medShiftTimes(m) {
+    var f = timeMin(m.first); if (f === null) return [];
+    if (!m.freq) return relMin(f) < 720 ? [m.first] : [];
+    var out = [], step = m.freq * 60;
+    for (var k = 0; k * step < 1440; k++) { var tm = (f + k * step) % 1440; if (relMin(tm) < 720) out.push(fmtT(tm)); }
+    return out;
+  }
+  function addMedDoses(id, m, skipPast) {
+    var p = pb(id), nowRel = relMin(nowMin()), n = 0;
+    medShiftTimes(m).forEach(function (tm) {
+      if (skipPast && relMin(timeMin(tm)) < nowRel - 15) return;
+      if (p.tasks.some(function (x) { return x.med === m.id && x.t === tm; })) return;
+      p.tasks.push({ id: uid(), t: tm, x: '💊 ' + medLabel(m), d: '', med: m.id }); n++;
+    });
+    return n;
+  }
+  function medOf(id, tk) { return tk.med ? pb(id).meds.filter(function (m) { return m.id === tk.med; })[0] : null; }
+  function medHow(id, tk) {
+    var m = medOf(id, tk); if (!m) return '';
+    var how = [m.dil, m.over].filter(Boolean).join(' · ');
+    return (how ? '<span class="med-how-inline" dir="auto">💧 ' + esc(how) + '</span>' : '') + (m.note ? '<span class="med-note-inline" dir="auto">⚠ ' + esc(m.note) + '</span>' : '');
+  }
+  function nextDose(id, m) {
+    var nowRel = relMin(nowMin());
+    var t = pb(id).tasks.filter(function (x) { return x.med === m.id && !x.d; }).sort(function (a, c) { return relMin(timeMin(a.t)) - relMin(timeMin(c.t)); })[0];
+    return t ? t.t + (relMin(timeMin(t.t)) < nowRel ? ' ⚠' : '') : '';
+  }
   var bsTimer = null;
   function saveBs() { clearTimeout(bsTimer); bsTimer = setTimeout(function () { DB.put('kv', clone(S.bs), 'bedside'); }, 300); }
   function myBeds() { return BEDS.filter(function (id) { return S.bs.mine.indexOf(id) >= 0 && occupied(S.beds[id]); }); }
@@ -1005,9 +1056,9 @@
     h += '<section class="panel bs-due"><h2>⏰ ' + esc(t('dueNow')) + (od ? ' <span class="pill p-od">' + esc(t('overdueN', { n: od })) + '</span>' : '') + '</h2>' +
       (due.length ? '<ul class="bs-tasks">' + due.map(function (d) {
         return '<li class="' + (d.diff < 0 ? 'od' : d.diff <= 30 ? 'soon' : '') + '"><button class="tick" data-act="bsTick" data-bed="' + esc(d.id) + '" data-id="' + d.tk.id + '" aria-label="done"></button>' +
-          bid(d.id) + ' <b dir="ltr">' + esc(d.tk.t) + '</b> <span class="ttext">' + esc(d.tk.x) + '</span></li>';
+          bid(d.id) + ' <b dir="ltr">' + esc(d.tk.t) + '</b> <span class="ttext">' + esc(d.tk.x) + medHow(d.id, d.tk) + '</span></li>';
       }).join('') + '</ul>' : '<p class="muted">' + esc(t('nothingDue')) + '</p>') + '</section>';
-    return h + mine.map(bsCard).join('');
+    return h + mine.map(bsCard).join('') + medDl();
   }
   function bsCard(id) {
     var b = S.beds[id], p = pb(id), tasks = sortedBsTasks(id), left = tasks.filter(function (x) { return !x.d; }).length;
@@ -1020,6 +1071,30 @@
       '<div class="chips">' + chips(b) + '</div>' +
       (b.diagnosis ? '<div class="dx"><b>' + esc(b.diagnosis) + '</b></div>' : '') +
       (b.handover ? '<details class="bs-plan"><summary>' + esc(t('notes')) + '</summary><div dir="auto" class="ho-notes">' + esc(b.handover) + '</div></details>' : '');
+    // Medications
+    var E = esc(id);
+    h += '<h3>💊 ' + esc(t('meds')) + '</h3>' +
+      (p.meds.length ? '<ul class="bs-meds">' + p.meds.map(function (m) {
+        var nd = nextDose(id, m);
+        return '<li><div class="med-main"><b dir="ltr">' + esc(m.name) + '</b> <span dir="ltr">' + esc(m.dose) + '</span> <span class="pill">' + esc(m.route) + '</span> ' +
+          '<span class="pill" dir="ltr">' + (m.freq ? 'q' + m.freq + 'h' : esc(t('freqOnce'))) + '</span>' +
+          (nd ? ' <span class="muted small">' + esc(t('nextDose')) + ' <b dir="ltr">' + esc(nd) + '</b></span>' : '') +
+          '<button class="x-del" data-act="medDel" data-bed="' + E + '" data-id="' + m.id + '" aria-label="' + esc(t('remove')) + '">✕</button></div>' +
+          ((m.dil || m.over) ? '<div class="med-how" dir="auto">💧 ' + esc([m.dil, m.over].filter(Boolean).join(' · ')) + '</div>' : '') +
+          (m.note ? '<div class="med-note" dir="auto">⚠ ' + esc(m.note) + '</div>' : '') + '</li>';
+      }).join('') + '</ul>' : '') +
+      '<details class="med-form"' + (p.meds.length ? '' : ' open') + '><summary>+ ' + esc(t('medAdd')) + '</summary>' +
+      '<div class="med-grid">' +
+      '<input class="md-name" data-bed="' + E + '" type="text" dir="ltr" maxlength="40" placeholder="' + esc(t('medName')) + '" autocomplete="off" list="medDl">' +
+      '<input class="md-dose" data-bed="' + E + '" type="text" dir="ltr" maxlength="25" placeholder="1 g / 40 mg" autocomplete="off">' +
+      '<select class="md-route" data-bed="' + E + '">' + ROUTES.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</select>' +
+      '<select class="md-freq" data-bed="' + E + '">' + FREQS.map(function (f) { return '<option value="' + f + '"' + (f === 8 ? ' selected' : '') + '>' + (f ? 'q' + f + 'h' : esc(t('freqOnce'))) + '</option>'; }).join('') + '</select>' +
+      '<label class="md-first-l"><span class="muted small">' + esc(t('medFirst')) + '</span><input class="md-first" data-bed="' + E + '" type="text" inputmode="numeric" maxlength="5" placeholder="10:00" dir="ltr"></label>' +
+      '<input class="md-dil" data-bed="' + E + '" type="text" dir="auto" maxlength="40" placeholder="' + esc(t('medDil')) + '" autocomplete="off">' +
+      '<input class="md-over" data-bed="' + E + '" type="text" dir="auto" maxlength="25" placeholder="' + esc(t('medOver')) + '" autocomplete="off">' +
+      '<textarea class="md-note" data-bed="' + E + '" dir="auto" rows="2" maxlength="200" placeholder="' + esc(t('medNote')) + '"></textarea>' +
+      '</div><p class="muted small">' + esc(t('medHint')) + '</p>' +
+      '<button class="btn btn-primary" data-act="medAdd" data-bed="' + E + '">💊 ' + esc(t('medAdd')) + '</button></details>';
     // Tasks
     h += '<h3>✓ ' + esc(t('bsTasks')) + ' <span class="muted small">· ' + esc(t('nLeft', { n: left })) + '</span></h3>' +
       '<div class="inf-chips bs-quick">' + QUICK.map(function (q, i) {
@@ -1032,7 +1107,7 @@
         var diff = relMin(timeMin(tk.t)) - nowRel;
         var cls = tk.d ? 'done' : diff < 0 ? 'od' : diff <= 30 ? 'soon' : '';
         return '<li class="' + cls + '"><button class="tick' + (tk.d ? ' on' : '') + '" data-act="bsTick" data-bed="' + esc(id) + '" data-id="' + tk.id + '" aria-label="done">' + (tk.d ? '✓' : '') + '</button>' +
-          '<b dir="ltr">' + esc(tk.t) + '</b> <span class="ttext">' + esc(tk.x) + '</span>' +
+          '<b dir="ltr">' + esc(tk.t) + '</b> <span class="ttext">' + esc(tk.x) + (tk.d ? '' : medHow(id, tk)) + '</span>' +
           (tk.d ? ' <span class="muted small" dir="ltr">(' + esc(tk.d) + ')</span>' : '') +
           '<button class="x-del" data-act="bsTaskDel" data-bed="' + esc(id) + '" data-id="' + tk.id + '" aria-label="' + esc(t('remove')) + '">✕</button></li>';
       }).join('') + '</ul>' : '');
@@ -1072,6 +1147,9 @@
       out.push('B: ' + (b.diagnosis || '—'));
       A.push('O₂: ' + (b.o2.type ? t('o2_' + b.o2.type) + (b.o2.detail ? ' ' + b.o2.detail : '') : 'RA'));
       if (b.infusions.length) A.push(t('infusions') + ': ' + b.infusions.map(function (i) { return i.name + (i.rate ? ' ' + i.rate : ''); }).join(', '));
+      if (p.meds.length) A.push(t('meds') + ': ' + p.meds.map(function (m) {
+        return medLabel(m) + ' ' + (m.freq ? 'q' + m.freq + 'h' : t('freqOnce')) + ([m.dil, m.over].filter(Boolean).length ? ' (' + [m.dil, m.over].filter(Boolean).join(', ') + ')' : '') + (m.note ? ' [' + m.note + ']' : '');
+      }).join('; '));
       if (b.npo) A.push('NPO');
       if (b.iso.length) A.push(t('isoShort') + ': ' + b.iso.map(function (x) { return t(x); }).join('+'));
       if (p.io.length) A.push('I/O: ' + t('ioIn') + ' ' + tot.i + ' / ' + t('ioOut') + ' ' + tot.o + ' / ' + t('balance') + ' ' + signed(tot.b) + ' ml');
@@ -1096,6 +1174,41 @@
     });
     return out.join('\n');
   }
+  // ----- In-app reminders (only while the app is open; no server, no push) -----
+  var alerted = {}, audioCtx = null;
+  function beep() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      [0, 0.35, 0.7].forEach(function (d) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + d;
+        o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
+        o.start(t0); o.stop(t0 + 0.3);
+      });
+    } catch (e) {}
+  }
+  // iOS only allows sound after a tap: prepare audio on the first touch
+  document.addEventListener('pointerdown', function () {
+    if (audioCtx) return;
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch (e) {}
+  }, true);
+  function checkReminders() {
+    if (!S.bs || !S.bs.mine.length) return;
+    var fresh = dueList().filter(function (d) { return d.diff <= 0 && d.diff >= -30 && !alerted[d.tk.id]; });
+    if (!fresh.length) return;
+    fresh.forEach(function (d) { alerted[d.tk.id] = 1; });
+    var el = $('#remind');
+    if (!el) { el = document.createElement('div'); el.id = 'remind'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+    el.className = S.locked ? 'rm-locked' : '';
+    var body = S.locked ? '<div>' + esc(t('remindLocked')) + '</div>' :
+      fresh.map(function (d) { return '<div><b>' + bid(d.id) + '</b> <b dir="ltr">' + esc(d.tk.t) + '</b> ' + esc(d.tk.x) + medHow(d.id, d.tk) + '</div>'; }).join('');
+    el.innerHTML = '<div class="rm-title">⏰ ' + esc(t('remindTitle')) + '</div>' + body +
+      '<div class="rm-btns">' + (S.locked ? '' : '<button class="btn btn-primary" data-act="remindShow">' + esc(t('show')) + '</button>') +
+      '<button class="btn" data-act="remindClose">✕</button></div>';
+    beep();
+  }
+
   function showSbar() {
     closeModal(false);
     $('#modal-root').innerHTML = '<div class="modal-bg"><div class="modal sbar" role="dialog" aria-modal="true"><h3>📋 ' + esc(t('sbar')) + '</h3>' +
@@ -1129,7 +1242,7 @@
       '<textarea id="importText" class="import-text" dir="ltr" rows="3" placeholder="' + esc(t('importPh')) + '"></textarea>' +
       '<button class="btn" data-act="importPaste">' + esc(t('importPaste')) + '</button></section>' +
       '<section class="panel danger-zone"><button class="btn btn-danger" data-act="eraseAll">⚠️ ' + esc(t('eraseAll')) + '</button></section>' +
-      '<p class="muted small center">HDU Board v1.5 · offline · no server</p>';
+      '<p class="muted small center">HDU Board v1.6 · offline · no server</p>';
   }
 
   // ---------- Actions ----------
@@ -1327,10 +1440,40 @@
         if (!ok) return;
         var prev = clone(S.bs);
         myBeds().forEach(function (id) { var p = pb(id); p.tasks = []; p.io = []; p.note = ''; });
-        S.bs.shift = autoShift(); saveBs(); render();
+        S.bs.shift = autoShift();
+        myBeds().forEach(function (id) { pb(id).meds.forEach(function (m) { if (m.freq) addMedDoses(id, m, false); }); });
+        alerted = {}; saveBs(); render();
         toastUndo(t('bsNewDone'), function () { S.bs = prev; saveBs(); render(); });
       });
     },
+    medAdd: function (el) {
+      var id = el.dataset.bed, q = function (c) { return $('.' + c + '[data-bed="' + id + '"]'); };
+      var name = q('md-name').value.trim(), first = parseT(q('md-first').value);
+      if (!name) { q('md-name').focus(); return; }
+      if (!first) { toast(t('badTime')); q('md-first').focus(); return; }
+      var m = { id: uid(), name: name.slice(0, 40), dose: q('md-dose').value.trim().slice(0, 25), route: q('md-route').value, freq: +q('md-freq').value,
+        first: first, dil: q('md-dil').value.trim().slice(0, 40), over: q('md-over').value.trim().slice(0, 25), note: q('md-note').value.trim().slice(0, 200) };
+      pb(id).meds.push(m);
+      var n = addMedDoses(id, m, true);
+      if (STD_MEDS.indexOf(m.name) < 0 && (S.settings.medNames || []).indexOf(m.name) < 0) {
+        S.settings.medNames = (S.settings.medNames || []).concat([m.name]).slice(-60); saveSettings();
+      }
+      saveBs(); render(); toast('💊 ' + m.name + ' · +' + n);
+    },
+    medDel: function (el) {
+      var id = el.dataset.bed, p = pb(id), mid = el.dataset.id;
+      var m = p.meds.filter(function (x) { return x.id === mid; })[0]; if (!m) return;
+      modal({ title: esc(t('remove')) + ' — ' + esc(m.name) + '?', msg: '', ok: t('remove'), danger: true }).then(function (ok) {
+        if (!ok) return;
+        var prev = clone(p);
+        p.meds = p.meds.filter(function (x) { return x.id !== mid; });
+        p.tasks = p.tasks.filter(function (x) { return x.med !== mid || x.d; });
+        saveBs(); render();
+        toastUndo(t('remove') + ' — ' + m.name, function () { S.bs.p[id] = prev; saveBs(); render(); });
+      });
+    },
+    remindShow: function () { var el = $('#remind'); if (el) el.remove(); if (location.hash !== '#/bedside') location.hash = '#/bedside'; },
+    remindClose: function () { var el = $('#remind'); if (el) el.remove(); },
     sbar: function () { if (myBeds().length) showSbar(); },
     sbarCopy: function () {
       var txt = sbarText();
@@ -1569,6 +1712,7 @@
     if (S.locked && idle && S.settings.pinHash && (S.lockMode !== 'enter' || S.changingPin)) {
       S.changingPin = false; S.lockMode = 'enter'; S.pinBuf = ''; S.pinMsg = ''; renderLock();
     }
+    checkReminders();
     // refresh overdue markers on the board every minute (only when not typing)
     if (!S.locked && (S.route.view === 'home' || S.route.view === 'handover' || S.route.view === 'bedside') && !modalResolve) {
       var a = document.activeElement;
